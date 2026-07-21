@@ -10,24 +10,17 @@ import {
   type ReactNode,
 } from "react";
 import type { SiteContent } from "@/types/content";
-import { mockContent } from "@/data/mock-content";
-import { mergeSiteContentWithFallback } from "@/lib/contentMerge";
-
-type Meta = {
-  updatedAt?: string;
-  updatedBy?: string;
-  draftUpdatedAt?: string;
-  draftUpdatedBy?: string;
-  publishedUpdatedAt?: string;
-  publishedUpdatedBy?: string;
-  hasUnpublishedChanges?: boolean;
-  usingMockFallback?: boolean;
-};
+import {
+  loadDraft,
+  publishDraft,
+  saveDraftContent,
+  type ContentMeta,
+} from "@/lib/content-api";
 
 type ContentContextValue = {
-  content: SiteContent;
-  setContent: React.Dispatch<React.SetStateAction<SiteContent>>;
-  meta: Meta;
+  content: SiteContent | null;
+  setContent: React.Dispatch<React.SetStateAction<SiteContent | null>>;
+  meta: ContentMeta;
   loading: boolean;
   saving: boolean;
   publishing: boolean;
@@ -38,11 +31,28 @@ type ContentContextValue = {
   reload: () => Promise<void>;
 };
 
+type LoadedContentContextValue = Omit<
+  ContentContextValue,
+  "content" | "setContent"
+> & {
+  content: SiteContent;
+  setContent: React.Dispatch<React.SetStateAction<SiteContent>>;
+};
+
 const ContentContext = createContext<ContentContextValue | null>(null);
 
+function applyDraftResponse(
+  response: { content: SiteContent; meta: ContentMeta },
+  setContent: React.Dispatch<React.SetStateAction<SiteContent | null>>,
+  setMeta: React.Dispatch<React.SetStateAction<ContentMeta>>
+) {
+  setContent(response.content);
+  setMeta(response.meta);
+}
+
 export function ContentProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<SiteContent>(mockContent);
-  const [meta, setMeta] = useState<Meta>({});
+  const [content, setContent] = useState<SiteContent | null>(null);
+  const [meta, setMeta] = useState<ContentMeta>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -53,20 +63,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/content/draft");
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Не удалось загрузить");
-
-      const merged = mergeSiteContentWithFallback(data?.content, mockContent);
-      setContent(merged.content);
-      setMeta({
-        ...(data.meta ?? {}),
-        usingMockFallback: Boolean(data.meta?.usingMockFallback) || merged.usedFallback,
-      });
+      const response = await loadDraft();
+      applyDraftResponse(response, setContent, setMeta);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка загрузки");
-      setContent(mockContent);
-      setMeta((m) => ({ ...m, usingMockFallback: true }));
     } finally {
       setLoading(false);
     }
@@ -77,24 +77,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }, [reload]);
 
   const saveDraft = useCallback(async () => {
+    if (!content) return;
+
     setSaving(true);
     setMessage(null);
     setError(null);
     try {
-      const res = await fetch("/api/content/draft", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Не удалось сохранить");
-
-      const merged = mergeSiteContentWithFallback(data?.content, mockContent);
-      setContent(merged.content);
-      setMeta({
-        ...(data.meta ?? {}),
-        usingMockFallback: Boolean(data.meta?.usingMockFallback) || merged.usedFallback,
-      });
+      const response = await saveDraftContent(content);
+      applyDraftResponse(response, setContent, setMeta);
       setMessage("Сохранено в черновик");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка сохранения");
@@ -108,16 +98,8 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setMessage(null);
     setError(null);
     try {
-      const res = await fetch("/api/content/publish", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Не удалось опубликовать");
-
-      const merged = mergeSiteContentWithFallback(data?.content, mockContent);
-      setContent(merged.content);
-      setMeta({
-        ...(data.meta ?? {}),
-        usingMockFallback: Boolean(data.meta?.usingMockFallback) || merged.usedFallback,
-      });
+      const response = await publishDraft();
+      applyDraftResponse(response, setContent, setMeta);
       setMessage("Опубликовано");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка публикации");
@@ -126,7 +108,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(
+  const value = useMemo<ContentContextValue>(
     () => ({
       content,
       setContent,
@@ -159,8 +141,34 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useContent() {
+export function useContentContext(): ContentContextValue {
   const ctx = useContext(ContentContext);
   if (!ctx) throw new Error("useContent must be used within ContentProvider");
   return ctx;
+}
+
+export function useContent(): LoadedContentContextValue {
+  const ctx = useContentContext();
+  if (!ctx.content) {
+    throw new Error("Content is not loaded yet");
+  }
+
+  return {
+    ...ctx,
+    content: ctx.content,
+    setContent: setContentForLoaded(ctx.setContent),
+  };
+}
+
+function setContentForLoaded(
+  setContent: React.Dispatch<React.SetStateAction<SiteContent | null>>
+): React.Dispatch<React.SetStateAction<SiteContent>> {
+  return (update) => {
+    setContent((prev) => {
+      if (!prev) return prev;
+      return typeof update === "function"
+        ? (update as (prev: SiteContent) => SiteContent)(prev)
+        : update;
+    });
+  };
 }

@@ -183,7 +183,7 @@ export const LOCKED_SECTION_KEYS = [
   "depositCalculator",
 ] as const satisfies readonly SectionKey[];
 
-/** Header/Nav content is always read from static JSON, not backend API. */
+/** Header is managed by the backend and is not editable in CMS. */
 export const STATIC_JSON_SECTION_KEYS = ["header"] as const satisfies readonly SectionKey[];
 
 export const SECTION_LABELS: Record<SectionKey, string> = {

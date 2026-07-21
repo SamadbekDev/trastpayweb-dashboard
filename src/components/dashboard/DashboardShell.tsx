@@ -12,13 +12,14 @@ import { LANGS, type Lang } from "@/i18n/lang";
 import { useI18n } from "@/i18n/useI18n";
 import { SECTION_LABELS_BY_LANG } from "@/i18n/sectionLabels";
 import { ThemeContext } from "@/providers/ThemeProvider";
-import { useContent } from "./ContentProvider";
+import { useContentContext } from "./ContentProvider";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { lang, t } = useI18n();
   const pathname = usePathname();
   const { data: session } = useSession();
   const {
+    content,
     meta,
     saving,
     publishing,
@@ -27,7 +28,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     saveDraft,
     publish,
     loading,
-  } = useContent();
+  } = useContentContext();
 
   const isPublisher = session?.user?.role === "publisher";
 
@@ -101,11 +102,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 ? t("statusHasDraft")
                 : t("statusDraftMatched")}
             </span>
-            {meta.usingMockFallback ? (
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                {t("statusMockFallback")}
-              </span>
-            ) : null}
             <button
               type="button"
               className="btn-primary"
@@ -148,6 +144,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <main className="min-h-0 flex-1 overflow-y-auto bg-[#eceff3] p-6 dark:bg-slate-900">
           {loading ? (
             <p className="text-slate-500 dark:text-slate-300">Загрузка контента…</p>
+          ) : !content ? (
+            <p className="text-slate-500 dark:text-slate-300">
+              Не удалось загрузить контент. Проверьте, что dashboard-api запущен на порту 4000.
+            </p>
           ) : (
             children
           )}

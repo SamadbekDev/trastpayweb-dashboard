@@ -1,6 +1,5 @@
 "use client";
 
-import { staticHeaderContent } from "@/data/mock-content";
 import { useContent } from "../ContentProvider";
 import { ColorPicker } from "../ui/ColorPicker";
 import {
@@ -15,7 +14,8 @@ function uid() {
 }
 
 export function HeaderLockedSkeleton() {
-  const header = staticHeaderContent;
+  const { content } = useContent();
+  const header = content.header;
 
   return (
     <SkeletonSection title="Шапка (Header)" locked>
@@ -74,7 +74,7 @@ export function HeaderLockedSkeleton() {
         </div>
       </div>
       <p className="mt-3 text-xs text-slate-500">
-        Шапка не редактируется в CMS — контент берётся только из статического JSON.
+        Шапка не редактируется в CMS — данные приходят из API.
       </p>
     </SkeletonSection>
   );

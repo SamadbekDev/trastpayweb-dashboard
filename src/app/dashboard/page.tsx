@@ -1,11 +1,11 @@
 "use client";
 
 import { SkeletonCanvas } from "@/components/dashboard/skeleton/SkeletonCanvas";
-import { useContent } from "@/components/dashboard/ContentProvider";
+import { useContentContext } from "@/components/dashboard/ContentProvider";
 import { useI18n } from "@/i18n/useI18n";
 
 export default function DashboardHomePage() {
-  const { meta } = useContent();
+  const { meta } = useContentContext();
   const { t } = useI18n();
 
   return (

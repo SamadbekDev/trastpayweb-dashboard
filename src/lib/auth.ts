@@ -1,12 +1,15 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import type { UserRole } from "@/types/content";
+import { getApiUrl } from "@/lib/backend-api";
 
 declare module "next-auth" {
   interface User {
     role: UserRole;
+    accessToken: string;
   }
   interface Session {
+    accessToken?: string;
     user: {
       name?: string | null;
       email?: string | null;
@@ -18,28 +21,9 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     role?: UserRole;
+    accessToken?: string;
   }
 }
-
-const users: {
-  email: string;
-  password: string;
-  role: UserRole;
-  name: string;
-}[] = [
-  {
-    email: process.env.CONTENT_MAKER_EMAIL ?? "maker@trastbank.local",
-    password: process.env.CONTENT_MAKER_PASSWORD ?? "maker123",
-    role: "content_maker",
-    name: "Content Maker",
-  },
-  {
-    email: process.env.PUBLISHER_EMAIL ?? "publisher@trastbank.local",
-    password: process.env.PUBLISHER_PASSWORD ?? "publisher123",
-    role: "publisher",
-    name: "Publisher",
-  },
-];
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -51,18 +35,34 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
-        const user = users.find(
-          (u) =>
-            u.email.toLowerCase() === credentials.email.toLowerCase() &&
-            u.password === credentials.password
-        );
-        if (!user) return null;
-        return {
-          id: user.email,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        };
+
+        try {
+          const res = await fetch(`${getApiUrl()}/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: credentials.email,
+              password: credentials.password,
+            }),
+          });
+
+          if (!res.ok) return null;
+
+          const data = (await res.json()) as {
+            accessToken: string;
+            user: { id: string; email: string; role: UserRole };
+          };
+
+          return {
+            id: data.user.id,
+            email: data.user.email,
+            name: data.user.email,
+            role: data.user.role,
+            accessToken: data.accessToken,
+          };
+        } catch {
+          return null;
+        }
       },
     }),
   ],
@@ -74,6 +74,7 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role;
+        token.accessToken = user.accessToken;
       }
       return token;
     },
@@ -81,6 +82,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.role = (token.role as UserRole) ?? "content_maker";
       }
+      session.accessToken = token.accessToken as string | undefined;
       return session;
     },
   },

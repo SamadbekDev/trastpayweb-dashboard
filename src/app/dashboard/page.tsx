@@ -1,12 +1,16 @@
 "use client";
 
-import { SkeletonCanvas } from "@/components/dashboard/skeleton/SkeletonCanvas";
-import { useContentContext } from "@/components/dashboard/ContentProvider";
+import { SectionsOverview, EmptySectionsSkeleton } from "@/modules/sections";
+import { useContentState } from "@/modules/content";
 import { useI18n } from "@/i18n/useI18n";
 
 export default function DashboardHomePage() {
-  const { meta } = useContentContext();
+  const { meta, loading, backendAvailable, content } = useContentState();
   const { t } = useI18n();
+
+  if (loading || !backendAvailable || !content) {
+    return <EmptySectionsSkeleton />;
+  }
 
   return (
     <div className="space-y-4">
@@ -20,7 +24,7 @@ export default function DashboardHomePage() {
           {meta.publishedUpdatedBy ?? "—"})
         </span>
       </div>
-      <SkeletonCanvas />
+      <SectionsOverview />
     </div>
   );
 }

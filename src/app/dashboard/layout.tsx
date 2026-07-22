@@ -1,5 +1,5 @@
-import { ContentProvider } from "@/components/dashboard/ContentProvider";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { ContentProvider } from "@/modules/content";
+import { DashboardShell } from "@/modules/shell";
 
 export default function DashboardLayout({
   children,

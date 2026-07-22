@@ -1,26 +1,34 @@
 "use client";
 
 import { notFound } from "next/navigation";
-import { useContent } from "@/components/dashboard/ContentProvider";
-import { EditableSectionSkeleton } from "@/components/dashboard/skeleton/SkeletonCanvas";
+import { useContent, useContentState } from "@/modules/content";
 import {
-  EDITABLE_SECTION_KEYS,
-  type EditableSectionKey,
-} from "@/types/content";
+  EDITABLE_SECTIONS,
+  EmptySectionsSkeleton,
+  SectionView,
+} from "@/modules/sections";
 import { useI18n } from "@/i18n/useI18n";
 import { SECTION_LABELS_BY_LANG } from "@/i18n/sectionLabels";
+import type { EditableSectionKey } from "@/modules/content/types";
+
+const EDITABLE_KEYS = EDITABLE_SECTIONS.map((s) => s.key);
 
 export default function SectionPage({
   params,
 }: {
   params: { section: string };
 }) {
+  const { loading, backendAvailable, content } = useContentState();
   const { saveDraft, saving } = useContent();
   const section = params.section as EditableSectionKey;
   const { lang, t } = useI18n();
 
-  if (!(EDITABLE_SECTION_KEYS as readonly string[]).includes(section)) {
+  if (!EDITABLE_KEYS.includes(section)) {
     notFound();
+  }
+
+  if (loading || !backendAvailable || !content) {
+    return <EmptySectionsSkeleton />;
   }
 
   return (
@@ -43,7 +51,7 @@ export default function SectionPage({
           {saving ? t("saving") : t("saveDraft")}
         </button>
       </div>
-      <EditableSectionSkeleton section={section} />
+      <SectionView sectionKey={section} />
     </div>
   );
 }

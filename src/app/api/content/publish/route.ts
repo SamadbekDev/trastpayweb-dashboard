@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { backendFetch } from "@/lib/backend-api";
-import { requireRole } from "@/lib/session";
+import { requireRole } from "@/modules/auth";
+import { backendFetch } from "@/shared/api";
 
 export async function POST() {
   const { session, ok } = await requireRole(["publisher"]);

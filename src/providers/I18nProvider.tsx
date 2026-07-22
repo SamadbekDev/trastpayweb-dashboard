@@ -19,18 +19,28 @@ export type I18nContextValue = {
 
 export const I18nContext = createContext<I18nContextValue | null>(null);
 
-function getInitialLang(): Lang {
-  if (typeof window === "undefined") return "ru";
-  const saved = window.localStorage.getItem("lang") as Lang | null;
-  if (saved && LANGS.some((l) => l.id === saved)) return saved;
-  const nav = window.navigator.language?.toLowerCase() ?? "";
-  if (nav.startsWith("uz")) return "uz";
-  if (nav.startsWith("en")) return "en";
-  return "ru";
+const DEFAULT_LANG: Lang = "ru";
+
+function readStoredLang(): Lang {
+  try {
+    const saved = window.localStorage.getItem("lang") as Lang | null;
+    if (saved && LANGS.some((l) => l.id === saved)) return saved;
+    const nav = window.navigator.language?.toLowerCase() ?? "";
+    if (nav.startsWith("uz")) return "uz";
+    if (nav.startsWith("en")) return "en";
+  } catch {
+    // ignore
+  }
+  return DEFAULT_LANG;
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => getInitialLang());
+  // Always start with the same value on server and client (avoids hydration mismatch).
+  const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
+
+  useEffect(() => {
+    setLangState(readStoredLang());
+  }, []);
 
   useEffect(() => {
     try {
@@ -59,4 +69,3 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
-

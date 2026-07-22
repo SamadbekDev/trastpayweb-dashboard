@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { backendFetch } from "@/lib/backend-api";
-import { requireSession } from "@/lib/session";
+import { requireSession } from "@/modules/auth";
+import { backendFetch } from "@/shared/api";
 
 export const dynamic = "force-dynamic";
 

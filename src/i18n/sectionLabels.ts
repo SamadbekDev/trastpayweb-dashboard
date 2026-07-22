@@ -1,5 +1,5 @@
 import type { Lang } from "./lang";
-import type { SectionKey } from "@/types/content";
+import type { SectionKey } from "@/modules/content/types";
 
 export const SECTION_LABELS_BY_LANG: Record<
   Lang,

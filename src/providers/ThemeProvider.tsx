@@ -18,6 +18,8 @@ export type ThemeContextValue = {
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+const DEFAULT_THEME: Theme = "light";
+
 function applyTheme(next: Theme) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -25,17 +27,26 @@ function applyTheme(next: Theme) {
   else root.classList.remove("dark");
 }
 
-function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  const saved = window.localStorage.getItem("theme") as Theme | null;
-  if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches
-    ? "dark"
-    : "light";
+function readStoredTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem("theme") as Theme | null;
+    if (saved === "light" || saved === "dark") return saved;
+    if (window.matchMedia?.("(prefers-color-scheme: dark)")?.matches) {
+      return "dark";
+    }
+  } catch {
+    // ignore
+  }
+  return DEFAULT_THEME;
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => getInitialTheme());
+  // Same initial theme on server and client.
+  const [theme, setThemeState] = useState<Theme>(DEFAULT_THEME);
+
+  useEffect(() => {
+    setThemeState(readStoredTheme());
+  }, []);
 
   useEffect(() => {
     applyTheme(theme);
@@ -61,4 +72,3 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 }
-

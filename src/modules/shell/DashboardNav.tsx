@@ -1,0 +1,71 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useI18n } from "@/i18n/useI18n";
+import { SECTION_LABELS_BY_LANG } from "@/i18n/sectionLabels";
+import { EDITABLE_SECTIONS, LOCKED_SECTIONS } from "@/modules/sections";
+import { APP_VERSION } from "@/shared/version";
+
+export function DashboardNav() {
+  const { lang, t } = useI18n();
+  const pathname = usePathname();
+
+  return (
+    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+      <div className="shrink-0 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          {t("appName")}
+        </p>
+        <h1 className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
+          {t("skeleton")}
+        </h1>
+      </div>
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
+        <Link
+          href="/dashboard"
+          className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+            pathname === "/dashboard"
+              ? "bg-blue-50 text-brand-blue"
+              : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900"
+          }`}
+        >
+          {t("overviewAll")}
+        </Link>
+        {EDITABLE_SECTIONS.map(({ key }) => {
+          const href = `/dashboard/${key}`;
+          const active = pathname === href;
+          return (
+            <Link
+              key={key}
+              href={href}
+              className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+                active
+                  ? "bg-blue-50 text-brand-blue"
+                  : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900"
+              }`}
+            >
+              {SECTION_LABELS_BY_LANG[lang][key]}
+            </Link>
+          );
+        })}
+        <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <p className="px-3 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            {t("locked")}
+          </p>
+          {LOCKED_SECTIONS.map(({ key }) => (
+            <p
+              key={key}
+              className="mt-1 px-3 text-xs text-slate-400 dark:text-slate-400"
+            >
+              {SECTION_LABELS_BY_LANG[lang][key]}
+            </p>
+          ))}
+        </div>
+      </nav>
+      <div className="shrink-0 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
+        <p className="text-[11px] text-slate-400">v{APP_VERSION}</p>
+      </div>
+    </aside>
+  );
+}

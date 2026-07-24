@@ -1,189 +1,397 @@
 {
-  "_comment": "MongoDB collection: site_content. Two documents: kind=draft and kind=published. PUT body is { content: SiteContent }. header is static on frontend and overwritten from static JSON on save.",
+  "_comment": "MongoDB site_content. Text fields are LocalizedString {ru,uz,en}. Images/colors/href stay plain strings. Legacy plain strings are accepted by dashboard Zod preprocess.",
   "kind": "draft",
   "updatedAt": "2026-07-20T10:00:00.000Z",
   "updatedBy": "content_maker@example.com",
   "content": {
     "header": {
       "logo": "https://placehold.co/600x400/e8eef5/0c3366?text=Logo",
-      "logoText": "TRASTBANK",
+      "logoText": {
+        "ru": "TRASTBANK",
+        "uz": "",
+        "en": ""
+      },
       "navItems": [
         {
           "id": "nav-1",
-          "label": "ФИЗИЧЕСКИМ ЛИЦАМ",
+          "label": {
+            "ru": "ФИЗИЧЕСКИМ ЛИЦАМ",
+            "uz": "",
+            "en": ""
+          },
           "href": "#"
         },
         {
           "id": "nav-2",
-          "label": "БИЗНЕСУ",
+          "label": {
+            "ru": "БИЗНЕСУ",
+            "uz": "",
+            "en": ""
+          },
           "href": "#"
         },
         {
           "id": "nav-3",
-          "label": "АКЦИОНЕРАМ И ИНВЕСТОРАМ",
+          "label": {
+            "ru": "АКЦИОНЕРАМ И ИНВЕСТОРАМ",
+            "uz": "",
+            "en": ""
+          },
           "href": "#"
         },
         {
           "id": "nav-4",
-          "label": "ЕЩЕ",
+          "label": {
+            "ru": "ЕЩЕ",
+            "uz": "",
+            "en": ""
+          },
           "href": "#"
         }
       ],
       "utilityLinks": [
         {
           "id": "util-1",
-          "label": "КУРС ВАЛЮТ",
+          "label": {
+            "ru": "КУРС ВАЛЮТ",
+            "uz": "",
+            "en": ""
+          },
           "href": "#"
         },
         {
           "id": "util-2",
-          "label": "ФИЛИАЛЫ",
+          "label": {
+            "ru": "ФИЛИАЛЫ",
+            "uz": "",
+            "en": ""
+          },
           "href": "#"
         }
       ],
-      "loginButtonText": "Войти",
+      "loginButtonText": {
+        "ru": "Войти",
+        "uz": "",
+        "en": ""
+      },
       "language": "UZ",
-      "menuButtonText": "Меню",
+      "menuButtonText": {
+        "ru": "Меню",
+        "uz": "",
+        "en": ""
+      },
       "secondaryNav": [
         {
           "id": "sec-1",
-          "label": "Продукты банка"
+          "label": {
+            "ru": "Продукты банка",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "sec-2",
-          "label": "Тарифы"
+          "label": {
+            "ru": "Тарифы",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "sec-3",
-          "label": "Для семьи"
+          "label": {
+            "ru": "Для семьи",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "sec-4",
-          "label": "Премиум"
+          "label": {
+            "ru": "Премиум",
+            "uz": "",
+            "en": ""
+          }
         }
       ]
     },
     "hero": {
-      "title": "Откройте банковский счет бесплатно в",
-      "highlightText": "мобильном приложении",
+      "title": {
+        "ru": "Откройте банковский счет бесплатно в",
+        "uz": "",
+        "en": ""
+      },
+      "highlightText": {
+        "ru": "мобильном приложении",
+        "uz": "",
+        "en": ""
+      },
       "backgroundColor": "#0c3366",
       "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Hero%20Safe",
-      "buttonText": "Скачать приложение",
+      "buttonText": {
+        "ru": "Скачать приложение",
+        "uz": "",
+        "en": ""
+      },
       "buttonHref": "#"
     },
     "productTabs": {
-      "title": "Выбирайте лучшее",
+      "title": {
+        "ru": "Выбирайте лучшее",
+        "uz": "",
+        "en": ""
+      },
       "tabs": [
         {
           "id": "tab-personal",
-          "label": "Для физ. лиц",
+          "label": {
+            "ru": "Для физ. лиц",
+            "uz": "",
+            "en": ""
+          },
           "cards": [
             {
               "id": "personal-card-1",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%201"
             },
             {
               "id": "personal-card-2",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%202"
             },
             {
               "id": "personal-card-3",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%203"
             },
             {
               "id": "personal-card-4",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%204"
             },
             {
               "id": "personal-card-5",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%205"
             },
             {
               "id": "personal-card-6",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%206"
             },
             {
               "id": "personal-card-7",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%207"
             },
             {
               "id": "personal-card-8",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%208"
             }
           ]
         },
         {
           "id": "tab-smb",
-          "label": "Малому бизнесу",
+          "label": {
+            "ru": "Малому бизнесу",
+            "uz": "",
+            "en": ""
+          },
           "cards": [
             {
               "id": "smb-card-1",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%201"
             },
             {
               "id": "smb-card-2",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%202"
             },
             {
               "id": "smb-card-3",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%203"
             },
             {
               "id": "smb-card-4",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%204"
             }
           ]
         },
         {
           "id": "tab-business",
-          "label": "Бизнесу",
+          "label": {
+            "ru": "Бизнесу",
+            "uz": "",
+            "en": ""
+          },
           "cards": [
             {
               "id": "business-card-1",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%201"
             },
             {
               "id": "business-card-2",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%202"
             },
             {
               "id": "business-card-3",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%203"
             },
             {
               "id": "business-card-4",
-              "title": "Дебетовые карты",
-              "subtitle": "Суперкэшбек до 20%",
+              "title": {
+                "ru": "Дебетовые карты",
+                "uz": "",
+                "en": ""
+              },
+              "subtitle": {
+                "ru": "Суперкэшбек до 20%",
+                "uz": "",
+                "en": ""
+              },
               "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%204"
             }
           ]
@@ -191,103 +399,251 @@
       ]
     },
     "promoCarousel": {
-      "title": "Получайте больше с Трастбанком",
+      "title": {
+        "ru": "Получайте больше с Трастбанком",
+        "uz": "",
+        "en": ""
+      },
       "slides": [
         {
           "id": "slide-1",
-          "title": "Денежные переводы",
-          "description": "Переводите деньги близким быстро и без комиссии в приложении TrastPay.",
+          "title": {
+            "ru": "Денежные переводы",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Переводите деньги близким быстро и без комиссии в приложении TrastPay.",
+            "uz": "",
+            "en": ""
+          },
           "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Transfers"
         },
         {
           "id": "slide-2",
-          "title": "Высокие ставки в TrastPay",
-          "description": "Открывайте вклады онлайн и получайте повышенную доходность.",
+          "title": {
+            "ru": "Высокие ставки в TrastPay",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Открывайте вклады онлайн и получайте повышенную доходность.",
+            "uz": "",
+            "en": ""
+          },
           "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Rates"
         },
         {
           "id": "slide-3",
-          "title": "Приводите в Trastpay всех",
-          "description": "Приглашайте друзей и получайте бонусы на баланс до 100 000 сум.",
+          "title": {
+            "ru": "Приводите в Trastpay всех",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Приглашайте друзей и получайте бонусы на баланс до 100 000 сум.",
+            "uz": "",
+            "en": ""
+          },
           "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Referral"
         }
       ]
     },
     "calculatorTabs": {
-      "title": "Быстрый расчёт Вклада",
+      "title": {
+        "ru": "Быстрый расчёт Вклада",
+        "uz": "",
+        "en": ""
+      },
       "tabs": [
         {
           "id": "calc-deposit",
-          "label": "Вклады"
+          "label": {
+            "ru": "Вклады",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "calc-loan",
-          "label": "Расчет кредита"
+          "label": {
+            "ru": "Расчет кредита",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "calc-card",
-          "label": "Заказ карты"
+          "label": {
+            "ru": "Заказ карты",
+            "uz": "",
+            "en": ""
+          }
         }
       ]
     },
     "depositSteps": {
-      "title": "Открыть вклад легко",
+      "title": {
+        "ru": "Открыть вклад легко",
+        "uz": "",
+        "en": ""
+      },
       "steps": [
         {
           "id": "step-1",
           "number": 1,
-          "text": "Заполните онлайн-заявку — это займёт пару минут"
+          "text": {
+            "ru": "Заполните онлайн-заявку — это займёт пару минут",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "step-2",
           "number": 2,
-          "text": "Бесплатно доставим договор или оформите в отделении"
+          "text": {
+            "ru": "Бесплатно доставим договор или оформите в отделении",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "step-3",
           "number": 3,
-          "text": "Пополните вклад и получайте доход на счёт"
+          "text": {
+            "ru": "Пополните вклад и получайте доход на счёт",
+            "uz": "",
+            "en": ""
+          }
         }
       ]
     },
     "depositCalculator": {
-      "offerBannerText": "Ознакомьтесь с Публичной офертой",
-      "offerBannerButtonText": "Подробнее",
-      "title": "Настройте вклад",
-      "currencyLabel": "Выберите валюту*",
+      "offerBannerText": {
+        "ru": "Ознакомьтесь с Публичной офертой",
+        "uz": "",
+        "en": ""
+      },
+      "offerBannerButtonText": {
+        "ru": "Подробнее",
+        "uz": "",
+        "en": ""
+      },
+      "title": {
+        "ru": "Настройте вклад",
+        "uz": "",
+        "en": ""
+      },
+      "currencyLabel": {
+        "ru": "Выберите валюту*",
+        "uz": "",
+        "en": ""
+      },
       "currencyOptions": [
         {
           "id": "cur-fx",
-          "label": "Валюта"
+          "label": {
+            "ru": "Валюта",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "cur-uzs",
-          "label": "Суммы"
+          "label": {
+            "ru": "Суммы",
+            "uz": "",
+            "en": ""
+          }
         }
       ],
-      "termLabel": "Срок вклада",
-      "amountLabel": "Сумма вклада",
-      "replenishableLabel": "Пополняемый вклад",
+      "termLabel": {
+        "ru": "Срок вклада",
+        "uz": "",
+        "en": ""
+      },
+      "amountLabel": {
+        "ru": "Сумма вклада",
+        "uz": "",
+        "en": ""
+      },
+      "replenishableLabel": {
+        "ru": "Пополняемый вклад",
+        "uz": "",
+        "en": ""
+      },
       "rateBoxColor": "#E8F1FF",
-      "rateLabel": "Ставка",
-      "yieldLabel": "Доходность",
-      "endAmountLabel": "Сумма в конце срока",
-      "legalText": "Заполняя форму, я принимаю условия передачи информации",
-      "resultLabel": "К моменту закрытия вклада на счету будет",
-      "resultNote": "*Расчёт носит информационный характер. Точные условия уточняйте в приложении TRASTPAY.",
-      "ctaText": "ОТКРЫТЬ СРОЧНЫЙ ВКЛАД"
+      "rateLabel": {
+        "ru": "Ставка",
+        "uz": "",
+        "en": ""
+      },
+      "yieldLabel": {
+        "ru": "Доходность",
+        "uz": "",
+        "en": ""
+      },
+      "endAmountLabel": {
+        "ru": "Сумма в конце срока",
+        "uz": "",
+        "en": ""
+      },
+      "legalText": {
+        "ru": "Заполняя форму, я принимаю условия передачи информации",
+        "uz": "",
+        "en": ""
+      },
+      "resultLabel": {
+        "ru": "К моменту закрытия вклада на счету будет",
+        "uz": "",
+        "en": ""
+      },
+      "resultNote": {
+        "ru": "*Расчёт носит информационный характер. Точные условия уточняйте в приложении TRASTPAY.",
+        "uz": "",
+        "en": ""
+      },
+      "ctaText": {
+        "ru": "ОТКРЫТЬ СРОЧНЫЙ ВКЛАД",
+        "uz": "",
+        "en": ""
+      }
     },
     "services": {
-      "title": "Сервисы",
-      "ratesTitle": "Курсы валют",
-      "ratesDropdownLabel": "Наличные",
-      "moreCurrenciesText": "Больше валют",
-      "ratesDisclaimer": "Курсы валют могут меняться в течение дня. Актуальные значения уточняйте в отделениях банка.",
+      "title": {
+        "ru": "Сервисы",
+        "uz": "",
+        "en": ""
+      },
+      "ratesTitle": {
+        "ru": "Курсы валют",
+        "uz": "",
+        "en": ""
+      },
+      "ratesDropdownLabel": {
+        "ru": "Наличные",
+        "uz": "",
+        "en": ""
+      },
+      "moreCurrenciesText": {
+        "ru": "Больше валют",
+        "uz": "",
+        "en": ""
+      },
+      "ratesDisclaimer": {
+        "ru": "Курсы валют могут меняться в течение дня. Актуальные значения уточняйте в отделениях банка.",
+        "uz": "",
+        "en": ""
+      },
       "currencies": [
         {
           "id": "usd",
           "code": "USD",
-          "name": "Доллар США",
+          "name": {
+            "ru": "Доллар США",
+            "uz": "",
+            "en": ""
+          },
           "sell": "12 650",
           "buy": "12 720",
           "flag": "https://placehold.co/600x400/e8eef5/0c3366?text=US"
@@ -295,7 +651,11 @@
         {
           "id": "eur",
           "code": "EUR",
-          "name": "Евро",
+          "name": {
+            "ru": "Евро",
+            "uz": "",
+            "en": ""
+          },
           "sell": "13 410",
           "buy": "13 520",
           "flag": "https://placehold.co/600x400/e8eef5/0c3366?text=EU"
@@ -303,7 +663,11 @@
         {
           "id": "cny",
           "code": "CNY",
-          "name": "Юань",
+          "name": {
+            "ru": "Юань",
+            "uz": "",
+            "en": ""
+          },
           "sell": "1 720",
           "buy": "1 780",
           "flag": "https://placehold.co/600x400/e8eef5/0c3366?text=CN"
@@ -312,53 +676,125 @@
       "cards": [
         {
           "id": "svc-1",
-          "title": "Отделения банка и банкоматы",
-          "description": "Найдите ближайшие к вам отделения и банкоматы",
+          "title": {
+            "ru": "Отделения банка и банкоматы",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Найдите ближайшие к вам отделения и банкоматы",
+            "uz": "",
+            "en": ""
+          },
           "icon": "https://placehold.co/600x400/e8eef5/0c3366?text=Map"
         },
         {
           "id": "svc-2",
-          "title": "Платежи и переводы",
-          "description": "Оплачивайте и переводите деньги без комиссии",
+          "title": {
+            "ru": "Платежи и переводы",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Оплачивайте и переводите деньги без комиссии",
+            "uz": "",
+            "en": ""
+          },
           "icon": "https://placehold.co/600x400/e8eef5/0c3366?text=Pay"
         },
         {
           "id": "svc-3",
-          "title": "Купить или продать недвижимость",
-          "description": "Сделка под ключ, быстро и безопасно",
+          "title": {
+            "ru": "Купить или продать недвижимость",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Сделка под ключ, быстро и безопасно",
+            "uz": "",
+            "en": ""
+          },
           "icon": "https://placehold.co/600x400/e8eef5/0c3366?text=Home"
         }
       ]
     },
     "instantCard": {
-      "title": "Моментальная карта Trastpay",
-      "subtitle": "Заказ карты доступно в приложении Trastpay",
+      "title": {
+        "ru": "Моментальная карта Trastpay",
+        "uz": "",
+        "en": ""
+      },
+      "subtitle": {
+        "ru": "Заказ карты доступно в приложении Trastpay",
+        "uz": "",
+        "en": ""
+      },
       "image": "https://placehold.co/600x400/e8eef5/0c3366?text=Card%20Moment",
       "features": [
         {
           "id": "feat-1",
-          "title": "Удобно пополнять и выводить",
-          "description": "Пополняйте вклад и получайте проценты мгновенно без комиссии."
+          "title": {
+            "ru": "Удобно пополнять и выводить",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Пополняйте вклад и получайте проценты мгновенно без комиссии.",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "feat-2",
-          "title": "Бесплатное обслуживание",
-          "description": "Для действующих вкладчиков"
+          "title": {
+            "ru": "Бесплатное обслуживание",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Для действующих вкладчиков",
+            "uz": "",
+            "en": ""
+          }
         },
         {
           "id": "feat-3",
-          "title": "Помощь в управлении вкладом",
-          "description": "Отслеживайте доходность в приложении и пишите в чат 24/7."
+          "title": {
+            "ru": "Помощь в управлении вкладом",
+            "uz": "",
+            "en": ""
+          },
+          "description": {
+            "ru": "Отслеживайте доходность в приложении и пишите в чат 24/7.",
+            "uz": "",
+            "en": ""
+          }
         }
       ]
     },
     "mobileApp": {
-      "title": "Мобильное приложение TrastPay",
-      "promoText": "Скачай сегодня и получи на баланс 50 000 сум",
+      "title": {
+        "ru": "Мобильное приложение TrastPay",
+        "uz": "",
+        "en": ""
+      },
+      "promoText": {
+        "ru": "Скачай сегодня и получи на баланс 50 000 сум",
+        "uz": "",
+        "en": ""
+      },
       "icon": "https://placehold.co/600x400/e8eef5/0c3366?text=App",
       "backgroundColor": "#E8EEF5",
-      "androidButtonText": "android",
-      "iosButtonText": "iOS",
+      "androidButtonText": {
+        "ru": "android",
+        "uz": "",
+        "en": ""
+      },
+      "iosButtonText": {
+        "ru": "iOS",
+        "uz": "",
+        "en": ""
+      },
       "androidHref": "#",
       "iosHref": "#",
       "mockups": [

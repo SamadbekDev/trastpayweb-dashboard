@@ -1,32 +1,28 @@
 "use client";
 
-import { useContent } from "@/modules/content";
+import { useContent, displayL, fromPlain } from "@/modules/content";
 import { createItemId } from "./createItemId";
-import {
-  DynamicField,
-  SectionImage,
-  SectionFrame,
-} from "./primitives";
+import { LocalizedInput } from "./LocalizedInput";
+import { SectionImage, SectionFrame } from "./primitives";
 
 export function PromoCarouselSection() {
   const { content, setContent } = useContent();
   const section = content.promoCarousel;
 
   return (
-    <SectionFrame title={section.title}>
+    <SectionFrame title={displayL(section.title)}>
       <div className="mb-4">
-        <DynamicField label="Section Title">
-          <input
-            className="field text-xl font-bold"
-            value={section.title}
-            onChange={(e) =>
-              setContent({
-                ...content,
-                promoCarousel: { ...section, title: e.target.value },
-              })
-            }
-          />
-        </DynamicField>
+        <LocalizedInput
+          label="Section Title"
+          className="field text-xl font-bold"
+          value={section.title}
+          onChange={(title) =>
+            setContent({
+              ...content,
+              promoCarousel: { ...section, title },
+            })
+          }
+        />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         {section.slides.map((slide, index) => (
@@ -50,44 +46,39 @@ export function PromoCarouselSection() {
                 })
               }
             />
-            <DynamicField label="Card Title">
-              <input
-                className="field font-semibold"
-                value={slide.title}
-                onChange={(e) =>
-                  setContent({
-                    ...content,
-                    promoCarousel: {
-                      ...section,
-                      slides: section.slides.map((s) =>
-                        s.id === slide.id
-                          ? { ...s, title: e.target.value }
-                          : s
-                      ),
-                    },
-                  })
-                }
-              />
-            </DynamicField>
-            <DynamicField label="Card Sub-title">
-              <textarea
-                className="field min-h-[64px] text-sm"
-                value={slide.description}
-                onChange={(e) =>
-                  setContent({
-                    ...content,
-                    promoCarousel: {
-                      ...section,
-                      slides: section.slides.map((s) =>
-                        s.id === slide.id
-                          ? { ...s, description: e.target.value }
-                          : s
-                      ),
-                    },
-                  })
-                }
-              />
-            </DynamicField>
+            <LocalizedInput
+              label="Card Title"
+              className="field font-semibold"
+              value={slide.title}
+              onChange={(title) =>
+                setContent({
+                  ...content,
+                  promoCarousel: {
+                    ...section,
+                    slides: section.slides.map((s) =>
+                      s.id === slide.id ? { ...s, title } : s
+                    ),
+                  },
+                })
+              }
+            />
+            <LocalizedInput
+              label="Card Sub-title"
+              className="field min-h-[64px] text-sm"
+              multiline
+              value={slide.description}
+              onChange={(description) =>
+                setContent({
+                  ...content,
+                  promoCarousel: {
+                    ...section,
+                    slides: section.slides.map((s) =>
+                      s.id === slide.id ? { ...s, description } : s
+                    ),
+                  },
+                })
+              }
+            />
             <button
               type="button"
               className="btn-danger"
@@ -118,8 +109,8 @@ export function PromoCarouselSection() {
                 ...section.slides,
                 {
                   id: createItemId(),
-                  title: "Новый слайд",
-                  description: "Описание",
+                  title: fromPlain("Новый слайд"),
+                  description: fromPlain("Описание"),
                   image: "",
                 },
               ],

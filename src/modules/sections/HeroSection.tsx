@@ -1,12 +1,9 @@
 "use client";
 
-import { useContent } from "@/modules/content";
+import { useContent, displayL } from "@/modules/content";
 import { ColorPicker } from "./ColorPicker";
-import {
-  DynamicField,
-  SectionImage,
-  SectionFrame,
-} from "./primitives";
+import { LocalizedInput } from "./LocalizedInput";
+import { DynamicField, SectionImage, SectionFrame } from "./primitives";
 
 export function HeroSection() {
   const { content, setContent } = useContent();
@@ -17,31 +14,26 @@ export function HeroSection() {
   }
 
   return (
-    <SectionFrame title={hero.title || "Hero"}>
+    <SectionFrame title={displayL(hero.title) || "Hero"}>
       <div className="grid min-h-[340px] gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="flex flex-col justify-center gap-4">
-          <DynamicField label="Large Headline Text">
-            <input
-              className="field text-lg font-semibold"
-              value={hero.title}
-              onChange={(e) => patch({ title: e.target.value })}
-            />
-          </DynamicField>
-          <DynamicField label="Sub-headline / Highlight">
-            <input
-              className="field"
-              value={hero.highlightText}
-              onChange={(e) => patch({ highlightText: e.target.value })}
-            />
-          </DynamicField>
+          <LocalizedInput
+            label="Large Headline Text"
+            className="field text-lg font-semibold"
+            value={hero.title}
+            onChange={(title) => patch({ title })}
+          />
+          <LocalizedInput
+            label="Sub-headline / Highlight"
+            value={hero.highlightText}
+            onChange={(highlightText) => patch({ highlightText })}
+          />
           <div className="grid gap-3 sm:grid-cols-2">
-            <DynamicField label="Button Text">
-              <input
-                className="field"
-                value={hero.buttonText}
-                onChange={(e) => patch({ buttonText: e.target.value })}
-              />
-            </DynamicField>
+            <LocalizedInput
+              label="Button Text"
+              value={hero.buttonText}
+              onChange={(buttonText) => patch({ buttonText })}
+            />
             <DynamicField label="Dynamic URL Link">
               <input
                 className="field"

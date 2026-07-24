@@ -1,39 +1,37 @@
 "use client";
 
-import { useContent } from "@/modules/content";
-import { DynamicField, SectionFrame, SectionImage } from "./primitives";
+import { useContent, displayL } from "@/modules/content";
+import { LocalizedInput } from "./LocalizedInput";
+import { SectionFrame, SectionImage } from "./primitives";
 
 export function InstantCardSection() {
   const { content, setContent } = useContent();
   const section = content.instantCard;
 
   return (
-    <SectionFrame title={section.title}>
+    <SectionFrame title={displayL(section.title)}>
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <DynamicField label="Title">
-          <input
-            className="field text-xl font-bold"
-            value={section.title}
-            onChange={(e) =>
-              setContent({
-                ...content,
-                instantCard: { ...section, title: e.target.value },
-              })
-            }
-          />
-        </DynamicField>
-        <DynamicField label="Subtitle">
-          <input
-            className="field"
-            value={section.subtitle}
-            onChange={(e) =>
-              setContent({
-                ...content,
-                instantCard: { ...section, subtitle: e.target.value },
-              })
-            }
-          />
-        </DynamicField>
+        <LocalizedInput
+          label="Title"
+          className="field text-xl font-bold"
+          value={section.title}
+          onChange={(title) =>
+            setContent({
+              ...content,
+              instantCard: { ...section, title },
+            })
+          }
+        />
+        <LocalizedInput
+          label="Subtitle"
+          value={section.subtitle}
+          onChange={(subtitle) =>
+            setContent({
+              ...content,
+              instantCard: { ...section, subtitle },
+            })
+          }
+        />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
@@ -64,35 +62,36 @@ export function InstantCardSection() {
           {section.features.map((f) => (
             <div
               key={f.id}
-              className="rounded-xl bg-white p-3 ring-1 ring-slate-200"
+              className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-slate-200"
             >
-              <input
-                className="field mb-2 font-semibold"
+              <LocalizedInput
+                label="Feature title"
+                className="field font-semibold"
                 value={f.title}
-                onChange={(e) =>
+                onChange={(title) =>
                   setContent({
                     ...content,
                     instantCard: {
                       ...section,
                       features: section.features.map((x) =>
-                        x.id === f.id ? { ...x, title: e.target.value } : x
+                        x.id === f.id ? { ...x, title } : x
                       ),
                     },
                   })
                 }
               />
-              <textarea
+              <LocalizedInput
+                label="Feature description"
                 className="field min-h-[60px] text-sm"
+                multiline
                 value={f.description}
-                onChange={(e) =>
+                onChange={(description) =>
                   setContent({
                     ...content,
                     instantCard: {
                       ...section,
                       features: section.features.map((x) =>
-                        x.id === f.id
-                          ? { ...x, description: e.target.value }
-                          : x
+                        x.id === f.id ? { ...x, description } : x
                       ),
                     },
                   })

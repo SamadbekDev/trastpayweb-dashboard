@@ -1,41 +1,68 @@
 import { z } from "zod";
 
+const localizedStringObjectSchema = z.object({
+  ru: z.string(),
+  uz: z.string(),
+  en: z.string(),
+});
+
+/** Accepts legacy plain string or { ru, uz, en }. */
+export const localizedStringSchema = z.preprocess((v) => {
+  if (typeof v === "string") {
+    const ru = v === "[object Object]" ? "" : v;
+    return { ru, uz: "", en: "" };
+  }
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    const part = (x: unknown) =>
+      typeof x === "string" && x !== "[object Object]" ? x : "";
+    return {
+      ru: part(o.ru),
+      uz: part(o.uz),
+      en: part(o.en),
+    };
+  }
+  return { ru: "", uz: "", en: "" };
+}, localizedStringObjectSchema);
+
+export type LocalizedString = z.infer<typeof localizedStringObjectSchema>;
+
 export const navItemSchema = z.object({
   id: z.string(),
-  label: z.string(),
+  label: localizedStringSchema,
   href: z.string().optional(),
 });
 
 export const cardSchema = z.object({
   id: z.string(),
-  title: z.string(),
-  subtitle: z.string(),
+  title: localizedStringSchema,
+  subtitle: localizedStringSchema,
   image: z.string(),
 });
 
 export const tabSchema = z.object({
   id: z.string(),
-  label: z.string(),
+  label: localizedStringSchema,
   cards: z.array(cardSchema),
 });
 
 export const slideSchema = z.object({
   id: z.string(),
-  title: z.string(),
-  description: z.string(),
+  title: localizedStringSchema,
+  description: localizedStringSchema,
   image: z.string(),
 });
 
 export const stepSchema = z.object({
   id: z.string(),
   number: z.number(),
-  text: z.string(),
+  text: localizedStringSchema,
 });
 
 export const currencyRowSchema = z.object({
   id: z.string(),
   code: z.string(),
-  name: z.string(),
+  name: localizedStringSchema,
   sell: z.string(),
   buy: z.string(),
   flag: z.string(),
@@ -43,92 +70,96 @@ export const currencyRowSchema = z.object({
 
 export const serviceCardSchema = z.object({
   id: z.string(),
-  title: z.string(),
-  description: z.string(),
+  title: localizedStringSchema,
+  description: localizedStringSchema,
   icon: z.string(),
 });
 
 export const featureSchema = z.object({
   id: z.string(),
-  title: z.string(),
-  description: z.string(),
+  title: localizedStringSchema,
+  description: localizedStringSchema,
 });
 
 export const siteContentSchema = z.object({
   header: z.object({
     logo: z.string(),
-    logoText: z.string(),
+    logoText: localizedStringSchema,
     navItems: z.array(navItemSchema),
     utilityLinks: z.array(navItemSchema),
-    loginButtonText: z.string(),
+    loginButtonText: localizedStringSchema,
     language: z.string(),
     secondaryNav: z.array(navItemSchema),
-    menuButtonText: z.string(),
+    menuButtonText: localizedStringSchema,
   }),
   hero: z.object({
-    title: z.string(),
-    highlightText: z.string(),
+    title: localizedStringSchema,
+    highlightText: localizedStringSchema,
     backgroundColor: z.string(),
     image: z.string(),
-    buttonText: z.string(),
+    buttonText: localizedStringSchema,
     buttonHref: z.string().optional(),
   }),
   productTabs: z.object({
-    title: z.string(),
+    title: localizedStringSchema,
     tabs: z.array(tabSchema),
   }),
   promoCarousel: z.object({
-    title: z.string(),
+    title: localizedStringSchema,
     slides: z.array(slideSchema),
   }),
   calculatorTabs: z.object({
-    title: z.string(),
-    tabs: z.array(z.object({ id: z.string(), label: z.string() })),
+    title: localizedStringSchema,
+    tabs: z.array(
+      z.object({ id: z.string(), label: localizedStringSchema })
+    ),
   }),
   depositSteps: z.object({
-    title: z.string(),
+    title: localizedStringSchema,
     steps: z.array(stepSchema),
   }),
   depositCalculator: z.object({
-    offerBannerText: z.string(),
-    offerBannerButtonText: z.string(),
-    title: z.string(),
-    currencyLabel: z.string(),
-    currencyOptions: z.array(z.object({ id: z.string(), label: z.string() })),
-    termLabel: z.string(),
-    amountLabel: z.string(),
-    replenishableLabel: z.string(),
+    offerBannerText: localizedStringSchema,
+    offerBannerButtonText: localizedStringSchema,
+    title: localizedStringSchema,
+    currencyLabel: localizedStringSchema,
+    currencyOptions: z.array(
+      z.object({ id: z.string(), label: localizedStringSchema })
+    ),
+    termLabel: localizedStringSchema,
+    amountLabel: localizedStringSchema,
+    replenishableLabel: localizedStringSchema,
     rateBoxColor: z.string(),
-    rateLabel: z.string(),
-    yieldLabel: z.string(),
-    endAmountLabel: z.string(),
-    legalText: z.string(),
-    resultLabel: z.string(),
-    resultNote: z.string(),
-    ctaText: z.string(),
+    rateLabel: localizedStringSchema,
+    yieldLabel: localizedStringSchema,
+    endAmountLabel: localizedStringSchema,
+    legalText: localizedStringSchema,
+    resultLabel: localizedStringSchema,
+    resultNote: localizedStringSchema,
+    ctaText: localizedStringSchema,
   }),
   services: z.object({
-    title: z.string(),
-    ratesTitle: z.string(),
-    ratesDropdownLabel: z.string(),
-    moreCurrenciesText: z.string(),
-    ratesDisclaimer: z.string(),
+    title: localizedStringSchema,
+    ratesTitle: localizedStringSchema,
+    ratesDropdownLabel: localizedStringSchema,
+    moreCurrenciesText: localizedStringSchema,
+    ratesDisclaimer: localizedStringSchema,
     currencies: z.array(currencyRowSchema),
     cards: z.array(serviceCardSchema),
   }),
   instantCard: z.object({
-    title: z.string(),
-    subtitle: z.string(),
+    title: localizedStringSchema,
+    subtitle: localizedStringSchema,
     image: z.string(),
     features: z.array(featureSchema),
   }),
   mobileApp: z.object({
-    title: z.string(),
-    promoText: z.string(),
+    title: localizedStringSchema,
+    promoText: localizedStringSchema,
     icon: z.string(),
     backgroundColor: z.string(),
-    androidButtonText: z.string(),
-    iosButtonText: z.string(),
+    androidButtonText: localizedStringSchema,
+    iosButtonText: localizedStringSchema,
     androidHref: z.string().optional(),
     iosHref: z.string().optional(),
     mockups: z.array(z.string()),
@@ -184,4 +215,6 @@ export const LOCKED_SECTION_KEYS = [
 ] as const satisfies readonly SectionKey[];
 
 /** Header is managed by the backend and is not editable in CMS. */
-export const STATIC_JSON_SECTION_KEYS = ["header"] as const satisfies readonly SectionKey[];
+export const STATIC_JSON_SECTION_KEYS = [
+  "header",
+] as const satisfies readonly SectionKey[];

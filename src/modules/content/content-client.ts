@@ -16,9 +16,22 @@ export type DraftResponse = {
 };
 
 function readError(data: unknown, fallback: string): string {
-  if (data && typeof data === "object" && "error" in data) {
-    const message = (data as { error?: unknown }).error;
-    if (typeof message === "string" && message.trim()) return message;
+  if (!data || typeof data !== "object") return fallback;
+  const payload = data as {
+    error?: unknown;
+    message?: unknown;
+  };
+
+  if (typeof payload.message === "string" && payload.message.trim()) {
+    return payload.message;
+  }
+  if (Array.isArray(payload.message) && payload.message.length > 0) {
+    return payload.message
+      .map((item) => (typeof item === "string" ? item : JSON.stringify(item)))
+      .join("; ");
+  }
+  if (typeof payload.error === "string" && payload.error.trim()) {
+    return payload.error;
   }
   return fallback;
 }

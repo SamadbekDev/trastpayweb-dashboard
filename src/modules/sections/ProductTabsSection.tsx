@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, type DragEvent } from "react";
-import { useContent } from "@/modules/content";
-import { createItemId } from "./createItemId";
 import {
-  DynamicField,
-  SectionImage,
-  SectionFrame,
-} from "./primitives";
+  useContent,
+  displayL,
+  fromPlain,
+} from "@/modules/content";
+import { createItemId } from "./createItemId";
+import { LocalizedInput } from "./LocalizedInput";
+import { SectionImage, SectionFrame } from "./primitives";
 
 function swapCards<T>(cards: T[], fromIndex: number, toIndex: number): T[] {
   if (
@@ -49,25 +50,18 @@ export function ProductTabsSection() {
   const [activeId, setActiveId] = useState<string | undefined>(
     section.tabs[0]?.id
   );
-  const [editingId, setEditingId] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
   const activeTab =
     section.tabs.find((t) => t.id === activeId) ?? section.tabs[0];
 
-  // Keep local selection in sync when merged backend content updates.
   useEffect(() => {
     if (!section.tabs.length) return;
     const ids = new Set(section.tabs.map((t) => t.id));
     if (activeId && !ids.has(activeId)) {
       setActiveId(section.tabs[0]?.id);
-      setEditingId(null);
-      return;
     }
-    if (editingId && !ids.has(editingId)) {
-      setEditingId(null);
-    }
-  }, [section.tabs, activeId, editingId]);
+  }, [section.tabs, activeId]);
 
   function updateTabs(tabs: typeof section.tabs) {
     setContent({ ...content, productTabs: { ...section, tabs } });
@@ -113,20 +107,19 @@ export function ProductTabsSection() {
   }
 
   return (
-    <SectionFrame title={section.title}>
+    <SectionFrame title={displayL(section.title)}>
       <div className="mb-4">
-        <DynamicField label="Section Title">
-          <input
-            className="field text-xl font-bold"
-            value={section.title}
-            onChange={(e) =>
-              setContent({
-                ...content,
-                productTabs: { ...section, title: e.target.value },
-              })
-            }
-          />
-        </DynamicField>
+        <LocalizedInput
+          label="Section Title"
+          className="field text-xl font-bold"
+          value={section.title}
+          onChange={(title) =>
+            setContent({
+              ...content,
+              productTabs: { ...section, title },
+            })
+          }
+        />
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -135,47 +128,20 @@ export function ProductTabsSection() {
         </span>
         {section.tabs.map((tab) => {
           const isActive = activeTab?.id === tab.id;
-          const isEditing = editingId === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveId(tab.id)}
-              onDoubleClick={(e) => {
-                e.preventDefault();
-                setActiveId(tab.id);
-                setEditingId(tab.id);
-              }}
               className={`min-w-[7rem] rounded-full px-4 py-2 text-sm font-medium transition ${
                 isActive
                   ? "bg-slate-900 text-white"
                   : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
               }`}
             >
-              {isEditing ? (
-                <input
-                  autoFocus
-                  className="w-full min-w-[5rem] bg-transparent text-center outline-none"
-                  value={tab.label}
-                  onClick={(e) => e.stopPropagation()}
-                  onDoubleClick={(e) => e.stopPropagation()}
-                  onChange={(e) =>
-                    updateTabs(
-                      section.tabs.map((t) =>
-                        t.id === tab.id ? { ...t, label: e.target.value } : t
-                      )
-                    )
-                  }
-                  onBlur={() => setEditingId(null)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === "Escape") {
-                      setEditingId(null);
-                    }
-                  }}
-                />
-              ) : (
-                <span className="block pointer-events-none">{tab.label}</span>
-              )}
+              <span className="block pointer-events-none">
+                {displayL(tab.label) || "Таб"}
+              </span>
             </button>
           );
         })}
@@ -186,10 +152,9 @@ export function ProductTabsSection() {
             const id = createItemId();
             updateTabs([
               ...section.tabs,
-              { id, label: "Новый таб", cards: [] },
+              { id, label: fromPlain("Новый таб"), cards: [] },
             ]);
             setActiveId(id);
-            setEditingId(id);
           }}
         >
           + Таб
@@ -202,18 +167,32 @@ export function ProductTabsSection() {
               const tabs = section.tabs.filter((t) => t.id !== activeTab.id);
               updateTabs(tabs);
               setActiveId(tabs[0]?.id);
-              setEditingId(null);
             }}
           >
             Удалить таб
           </button>
         ) : null}
       </div>
+
       {activeTab ? (
-        <p className="mb-3 text-xs text-slate-400">
-          Клик — выбрать таб. Двойной клик — переименовать. Перетащите карточку
-          за ⋮⋮ на другую, чтобы поменять их местами.
-        </p>
+        <div className="mb-4">
+          <LocalizedInput
+            label="Active tab title"
+            className="field text-sm font-medium"
+            value={activeTab.label}
+            onChange={(label) =>
+              updateTabs(
+                section.tabs.map((t) =>
+                  t.id === activeTab.id ? { ...t, label } : t
+                )
+              )
+            }
+          />
+          <p className="mt-2 text-xs text-slate-400">
+            Клик по табу — выбрать. Перетащите карточку за ⋮⋮ на другую, чтобы
+            поменять их местами.
+          </p>
+        </div>
       ) : null}
 
       {activeTab ? (
@@ -256,28 +235,25 @@ export function ProductTabsSection() {
                       Card {index + 1}
                     </span>
                   </div>
-                  <DynamicField label={`Card ${index + 1} Title`}>
-                    <input
-                      className="field text-sm font-semibold"
-                      value={card.title}
-                      onChange={(e) =>
-                        updateTabs(
-                          section.tabs.map((t) =>
-                            t.id === activeTab.id
-                              ? {
-                                  ...t,
-                                  cards: t.cards.map((c) =>
-                                    c.id === card.id
-                                      ? { ...c, title: e.target.value }
-                                      : c
-                                  ),
-                                }
-                              : t
-                          )
+                  <LocalizedInput
+                    label={`Card ${index + 1} Title`}
+                    className="field text-sm font-semibold"
+                    value={card.title}
+                    onChange={(title) =>
+                      updateTabs(
+                        section.tabs.map((t) =>
+                          t.id === activeTab.id
+                            ? {
+                                ...t,
+                                cards: t.cards.map((c) =>
+                                  c.id === card.id ? { ...c, title } : c
+                                ),
+                              }
+                            : t
                         )
-                      }
-                    />
-                  </DynamicField>
+                      )
+                    }
+                  />
                   <SectionImage
                     className="h-24"
                     label={`Card ${index + 1} Image`}
@@ -297,28 +273,25 @@ export function ProductTabsSection() {
                       )
                     }
                   />
-                  <DynamicField label="Feature Description">
-                    <input
-                      className="field text-xs"
-                      value={card.subtitle}
-                      onChange={(e) =>
-                        updateTabs(
-                          section.tabs.map((t) =>
-                            t.id === activeTab.id
-                              ? {
-                                  ...t,
-                                  cards: t.cards.map((c) =>
-                                    c.id === card.id
-                                      ? { ...c, subtitle: e.target.value }
-                                      : c
-                                  ),
-                                }
-                              : t
-                          )
+                  <LocalizedInput
+                    label="Feature Description"
+                    className="field text-xs"
+                    value={card.subtitle}
+                    onChange={(subtitle) =>
+                      updateTabs(
+                        section.tabs.map((t) =>
+                          t.id === activeTab.id
+                            ? {
+                                ...t,
+                                cards: t.cards.map((c) =>
+                                  c.id === card.id ? { ...c, subtitle } : c
+                                ),
+                              }
+                            : t
                         )
-                      }
-                    />
-                  </DynamicField>
+                      )
+                    }
+                  />
                   <button
                     type="button"
                     className="btn-danger text-xs"
@@ -354,8 +327,8 @@ export function ProductTabsSection() {
                           ...t.cards,
                           {
                             id: createItemId(),
-                            title: "Новая карточка",
-                            subtitle: "Описание",
+                            title: fromPlain("Новая карточка"),
+                            subtitle: fromPlain("Описание"),
                             image: "",
                           },
                         ],

@@ -1,6 +1,15 @@
 export { ContentProvider, useContent, useContentState } from "./ContentProvider";
 export { createEmptyContent } from "./emptyContent";
 export {
+  emptyL,
+  fromPlain,
+  getL,
+  setL,
+  hasL,
+  displayL,
+  ensureL,
+} from "./localized";
+export {
   loadDraft,
   saveDraftContent,
   publishDraft,

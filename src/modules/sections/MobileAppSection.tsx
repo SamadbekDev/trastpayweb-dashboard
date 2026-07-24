@@ -1,7 +1,8 @@
 "use client";
 
-import { useContent } from "@/modules/content";
+import { useContent, displayL } from "@/modules/content";
 import { ColorPicker } from "./ColorPicker";
+import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionFrame, SectionImage } from "./primitives";
 
 export function MobileAppSection() {
@@ -9,36 +10,35 @@ export function MobileAppSection() {
   const m = content.mobileApp;
 
   return (
-    <SectionFrame title={m.title}>
+    <SectionFrame title={displayL(m.title)}>
       <div
         className="grid min-h-[300px] gap-4 rounded-xl p-4 lg:grid-cols-2"
         style={{ backgroundColor: m.backgroundColor }}
       >
         <div className="space-y-3">
-          <DynamicField label="Title">
-            <input
-              className="field text-xl font-bold"
-              value={m.title}
-              onChange={(e) =>
-                setContent({
-                  ...content,
-                  mobileApp: { ...m, title: e.target.value },
-                })
-              }
-            />
-          </DynamicField>
-          <DynamicField label="Promo Text">
-            <textarea
-              className="field min-h-[70px]"
-              value={m.promoText}
-              onChange={(e) =>
-                setContent({
-                  ...content,
-                  mobileApp: { ...m, promoText: e.target.value },
-                })
-              }
-            />
-          </DynamicField>
+          <LocalizedInput
+            label="Title"
+            className="field text-xl font-bold"
+            value={m.title}
+            onChange={(title) =>
+              setContent({
+                ...content,
+                mobileApp: { ...m, title },
+              })
+            }
+          />
+          <LocalizedInput
+            label="Promo Text"
+            className="field min-h-[70px]"
+            multiline
+            value={m.promoText}
+            onChange={(promoText) =>
+              setContent({
+                ...content,
+                mobileApp: { ...m, promoText },
+              })
+            }
+          />
           <DynamicField label="Background Color">
             <ColorPicker
               value={m.backgroundColor}
@@ -51,23 +51,23 @@ export function MobileAppSection() {
             />
           </DynamicField>
           <div className="grid gap-2 sm:grid-cols-2">
-            <input
-              className="field"
+            <LocalizedInput
+              label="Android button"
               value={m.androidButtonText}
-              onChange={(e) =>
+              onChange={(androidButtonText) =>
                 setContent({
                   ...content,
-                  mobileApp: { ...m, androidButtonText: e.target.value },
+                  mobileApp: { ...m, androidButtonText },
                 })
               }
             />
-            <input
-              className="field"
+            <LocalizedInput
+              label="iOS button"
               value={m.iosButtonText}
-              onChange={(e) =>
+              onChange={(iosButtonText) =>
                 setContent({
                   ...content,
-                  mobileApp: { ...m, iosButtonText: e.target.value },
+                  mobileApp: { ...m, iosButtonText },
                 })
               }
             />

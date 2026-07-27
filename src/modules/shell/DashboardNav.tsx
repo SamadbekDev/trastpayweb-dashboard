@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useI18n } from "@/i18n/useI18n";
 import { SECTION_LABELS_BY_LANG } from "@/i18n/sectionLabels";
 import { EDITABLE_SECTIONS, LOCKED_SECTIONS } from "@/modules/sections";
@@ -15,6 +16,8 @@ type Props = {
 export function DashboardNav({ open, onClose }: Props) {
   const { lang, t } = useI18n();
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const isSuperAdmin = session?.user?.role === "super_admin";
 
   return (
     <aside
@@ -64,6 +67,21 @@ export function DashboardNav({ open, onClose }: Props) {
             </Link>
           );
         })}
+        {isSuperAdmin ? (
+          <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <Link
+              href="/dashboard/admins"
+              onClick={onClose}
+              className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+                pathname === "/dashboard/admins"
+                  ? "bg-blue-50 text-brand-blue"
+                  : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900"
+              }`}
+            >
+              Админы
+            </Link>
+          </div>
+        ) : null}
         <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
           <p className="px-3 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
             {t("locked")}

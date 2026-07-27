@@ -1,15 +1,16 @@
 "use client";
 
-import { useContent, displayL } from "@/modules/content";
+import { useContent, useDisplayL } from "@/modules/content";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionFrame } from "./primitives";
 
 export function ServicesSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const s = content.services;
 
   return (
-    <SectionFrame title={displayL(s.title)}>
+    <SectionFrame title={d(s.title)}>
       <LocalizedInput
         label="Section Title"
         className="field text-xl font-bold"

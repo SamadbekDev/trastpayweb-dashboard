@@ -178,7 +178,7 @@ export type Feature = z.infer<typeof featureSchema>;
 
 export type ContentKind = "draft" | "published";
 
-export type UserRole = "content_maker" | "publisher";
+export type UserRole = "super_admin" | "admin";
 
 export const SECTION_KEYS = [
   "header",

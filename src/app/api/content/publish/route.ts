@@ -3,13 +3,13 @@ import { requireRole } from "@/modules/auth";
 import { backendFetch } from "@/shared/api";
 
 export async function POST() {
-  const { session, ok } = await requireRole(["publisher"]);
+  const { session, ok } = await requireRole(["super_admin"]);
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!ok) {
     return NextResponse.json(
-      { error: "Только publisher может публиковать" },
+      { error: "Только super_admin может публиковать" },
       { status: 403 }
     );
   }

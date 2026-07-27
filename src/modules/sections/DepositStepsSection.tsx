@@ -1,15 +1,16 @@
 "use client";
 
-import { useContent, displayL } from "@/modules/content";
+import { useContent, useDisplayL } from "@/modules/content";
 import { LocalizedInput } from "./LocalizedInput";
 import { SectionFrame } from "./primitives";
 
 export function DepositStepsSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const section = content.depositSteps;
 
   return (
-    <SectionFrame title={displayL(section.title)}>
+    <SectionFrame title={d(section.title)}>
       <LocalizedInput
         label="Section Title"
         className="field text-xl font-bold"

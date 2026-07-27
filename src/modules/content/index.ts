@@ -9,6 +9,7 @@ export {
   displayL,
   ensureL,
 } from "./localized";
+export { useDisplayL } from "./useDisplayL";
 export {
   loadDraft,
   saveDraftContent,

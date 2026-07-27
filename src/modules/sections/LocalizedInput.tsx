@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Lang } from "@/i18n/lang";
 import { LANGS } from "@/i18n/lang";
+import { useI18n } from "@/i18n/useI18n";
 import type { LocalizedString } from "@/modules/content/types";
 import { getL, hasL, setL, ensureL } from "@/modules/content/localized";
 
@@ -20,7 +21,7 @@ const TAB_IDS = LANGS.map((l) => l.id);
 
 /**
  * Single text control with RU | UZ | EN mini-tabs.
- * Empty translations show a dot on the tab.
+ * Active tab follows the CMS UI language; can be overridden per field.
  */
 export function LocalizedInput({
   label,
@@ -31,7 +32,13 @@ export function LocalizedInput({
   rows = 3,
   placeholder,
 }: Props) {
-  const [lang, setLang] = useState<Lang>("ru");
+  const { lang: uiLang } = useI18n();
+  const [lang, setLang] = useState<Lang>(uiLang);
+
+  useEffect(() => {
+    setLang(uiLang);
+  }, [uiLang]);
+
   const normalized = ensureL(value);
   const text = getL(normalized, lang);
 

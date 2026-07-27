@@ -37,18 +37,23 @@ function readStoredLang(): Lang {
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   // Always start with the same value on server and client (avoids hydration mismatch).
   const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
+  const [isLangHydrated, setIsLangHydrated] = useState(false);
 
   useEffect(() => {
     setLangState(readStoredLang());
+    setIsLangHydrated(true);
   }, []);
 
+  // Only persist after we've restored the saved language — otherwise the
+  // initial DEFAULT_LANG ("ru") would overwrite uz/en on every refresh.
   useEffect(() => {
+    if (!isLangHydrated) return;
     try {
       window.localStorage.setItem("lang", lang);
     } catch {
       // ignore
     }
-  }, [lang]);
+  }, [lang, isLangHydrated]);
 
   const setLang = useCallback((next: Lang) => setLangState(next), []);
 

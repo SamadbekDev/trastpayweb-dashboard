@@ -1,16 +1,17 @@
 "use client";
 
-import { useContent, displayL, fromPlain } from "@/modules/content";
+import { useContent, useDisplayL, fromPlain } from "@/modules/content";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
 import { SectionImage, SectionFrame } from "./primitives";
 
 export function PromoCarouselSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const section = content.promoCarousel;
 
   return (
-    <SectionFrame title={displayL(section.title)}>
+    <SectionFrame title={d(section.title)}>
       <div className="mb-4">
         <LocalizedInput
           label="Section Title"

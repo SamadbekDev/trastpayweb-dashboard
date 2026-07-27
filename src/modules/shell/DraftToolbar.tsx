@@ -13,7 +13,7 @@ export function DraftToolbar() {
   const { meta, saving, publishing, saveDraft, publish, loading, backendAvailable } =
     useContentState();
   const isPublisher =
-    status === "authenticated" && session?.user?.role === "publisher";
+    status === "authenticated" && session?.user?.role === "super_admin";
   const actionsDisabled =
     status !== "authenticated" || saving || loading || !backendAvailable;
 

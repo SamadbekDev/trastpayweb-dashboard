@@ -1,16 +1,17 @@
 "use client";
 
-import { useContent, displayL } from "@/modules/content";
+import { useContent, useDisplayL } from "@/modules/content";
 import { ColorPicker } from "./ColorPicker";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionFrame, SectionImage } from "./primitives";
 
 export function MobileAppSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const m = content.mobileApp;
 
   return (
-    <SectionFrame title={displayL(m.title)}>
+    <SectionFrame title={d(m.title)}>
       <div
         className="grid min-h-[300px] gap-4 rounded-xl p-4 lg:grid-cols-2"
         style={{ backgroundColor: m.backgroundColor }}

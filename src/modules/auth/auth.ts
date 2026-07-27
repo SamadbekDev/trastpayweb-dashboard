@@ -7,6 +7,7 @@ declare module "next-auth" {
   interface User {
     role: UserRole;
     accessToken: string;
+    mustChangePassword?: boolean;
   }
   interface Session {
     accessToken?: string;
@@ -14,6 +15,7 @@ declare module "next-auth" {
       name?: string | null;
       email?: string | null;
       role: UserRole;
+      mustChangePassword?: boolean;
     };
   }
 }
@@ -22,6 +24,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     role?: UserRole;
     accessToken?: string;
+    mustChangePassword?: boolean;
   }
 }
 
@@ -35,6 +38,7 @@ export const authOptions: NextAuthOptions = {
         accessToken: { label: "Access Token", type: "text" },
         userId: { label: "User ID", type: "text" },
         role: { label: "Role", type: "text" },
+        mustChangePassword: { label: "Must Change Password", type: "text" },
       },
       async authorize(credentials) {
         // Session after client already logged in via AUTH_LOGIN_PATH proxy
@@ -44,12 +48,20 @@ export const authOptions: NextAuthOptions = {
           credentials?.userId &&
           credentials?.role
         ) {
+          // Never open a CMS session while password change is still required
+          if (
+            credentials.mustChangePassword === "true" ||
+            credentials.mustChangePassword === "1"
+          ) {
+            return null;
+          }
           return {
             id: credentials.userId,
             email: credentials.email,
             name: credentials.email,
             role: credentials.role as UserRole,
             accessToken: credentials.accessToken,
+            mustChangePassword: false,
           };
         }
 
@@ -69,8 +81,18 @@ export const authOptions: NextAuthOptions = {
 
           const data = (await res.json()) as {
             accessToken: string;
-            user: { id: string; email: string; role: UserRole };
+            user: {
+              id: string;
+              email: string;
+              role: UserRole;
+              mustChangePassword?: boolean;
+            };
           };
+
+          // Password login must not bypass the forced change-password step
+          if (data.user.mustChangePassword === true) {
+            return null;
+          }
 
           return {
             id: data.user.id,
@@ -78,6 +100,7 @@ export const authOptions: NextAuthOptions = {
             name: data.user.email,
             role: data.user.role,
             accessToken: data.accessToken,
+            mustChangePassword: false,
           };
         } catch {
           return null;
@@ -94,12 +117,14 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = user.role;
         token.accessToken = user.accessToken;
+        token.mustChangePassword = user.mustChangePassword ?? false;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.role = (token.role as UserRole) ?? "admin";
+        session.user.mustChangePassword = Boolean(token.mustChangePassword);
       }
       session.accessToken = token.accessToken as string | undefined;
       return session;

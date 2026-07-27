@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import type { UserRole } from "@/modules/content/types";
+import { validatePassword } from "@/modules/users";
 
 /** Browser posts here — proxied to Nest via AUTH_LOGIN_PATH / API_URL. */
 const AUTH_LOGIN_PATH =
@@ -11,20 +12,68 @@ const AUTH_LOGIN_PATH =
 
 type LoginResponse = {
   accessToken: string;
-  user: { id: string; email: string; role: UserRole };
+  user: {
+    id: string;
+    email: string;
+    role: UserRole;
+    mustChangePassword?: boolean;
+  };
   error?: string;
-  message?: string;
+  message?: string | string[];
 };
+
+type Step = "credentials" | "changePassword";
+
+function readError(data: {
+  error?: string;
+  message?: string | string[];
+}): string {
+  if (typeof data.error === "string" && data.error.trim()) return data.error;
+  if (typeof data.message === "string" && data.message.trim()) return data.message;
+  if (Array.isArray(data.message) && data.message.length) {
+    return data.message.filter(Boolean).join(", ");
+  }
+  return "Неверный email или пароль";
+}
 
 export default function LoginPage() {
   const router = useRouter();
+  const [step, setStep] = useState<Step>("credentials");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [pendingToken, setPendingToken] = useState<string | null>(null);
+  const [pendingUser, setPendingUser] = useState<LoginResponse["user"] | null>(
+    null
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function onSubmit(e: FormEvent) {
+  async function createSession(user: LoginResponse["user"], accessToken: string) {
+    if (user.mustChangePassword === true) {
+      throw new Error("Сначала нужно сменить временный пароль");
+    }
+
+    const sessionRes = await signIn("credentials", {
+      email: user.email,
+      userId: user.id,
+      role: user.role,
+      accessToken,
+      mustChangePassword: "false",
+      redirect: false,
+    });
+
+    if (sessionRes?.error) {
+      throw new Error("Не удалось создать сессию");
+    }
+
+    router.push("/dashboard");
+    router.refresh();
+  }
+
+  async function onCredentialsSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -47,11 +96,7 @@ export default function LoginPage() {
       const data = (await loginRes.json().catch(() => ({}))) as LoginResponse;
 
       if (!loginRes.ok) {
-        setError(
-          data.error ||
-            data.message ||
-            "Неверный email или пароль"
-        );
+        setError(readError(data));
         return;
       }
 
@@ -60,22 +105,76 @@ export default function LoginPage() {
         return;
       }
 
-      // Create NextAuth session from backend tokens (no second backend login)
-      const sessionRes = await signIn("credentials", {
-        email: data.user.email,
-        userId: data.user.id,
-        role: data.user.role,
-        accessToken: data.accessToken,
-        redirect: false,
-      });
-
-      if (sessionRes?.error) {
-        setError("Не удалось создать сессию");
+      // Temporary password: stay on login page and ask for a new password.
+      // Do NOT create a NextAuth session until change-password succeeds.
+      if (data.user.mustChangePassword === true) {
+        setPendingToken(data.accessToken);
+        setPendingUser(data.user);
+        setPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setStep("changePassword");
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      await createSession(data.user, data.accessToken);
+    } catch {
+      setError("Не удалось подключиться к серверу авторизации");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onChangePasswordSubmit(e: FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const trimmedNew = newPassword.trim();
+    const trimmedConfirm = confirmPassword.trim();
+
+    const passwordError = validatePassword(trimmedNew);
+    if (passwordError) {
+      setError(passwordError);
+      setLoading(false);
+      return;
+    }
+    if (trimmedNew !== trimmedConfirm) {
+      setError("Пароли не совпадают");
+      setLoading(false);
+      return;
+    }
+    if (!pendingToken || !pendingUser) {
+      setError("Сессия смены пароля истекла. Войдите снова.");
+      setStep("credentials");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${pendingToken}`,
+        },
+        body: JSON.stringify({ newPassword: trimmedNew }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string | string[];
+      };
+
+      if (!res.ok) {
+        setError(readError(data) || "Не удалось сменить пароль");
+        return;
+      }
+
+      await createSession(
+        { ...pendingUser, mustChangePassword: false },
+        pendingToken
+      );
     } catch {
       setError("Не удалось подключиться к серверу авторизации");
     } finally {
@@ -91,51 +190,114 @@ export default function LoginPage() {
             Trastbank
           </p>
           <h1 className="mt-2 text-2xl font-bold text-slate-900">
-            Вход в CMS
+            {step === "credentials" ? "Вход в CMS" : "Новый пароль"}
           </h1>
           <p className="mt-2 text-sm text-slate-500">
-            Для контент-мейкеров. Изменения сохраняются в черновик.
+            {step === "credentials"
+              ? "Для контент-мейкеров. Изменения сохраняются в черновик."
+              : "Временный пароль принят. Задайте постоянный пароль для входа."}
           </p>
         </div>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div>
-            <label className="label">Email</label>
-            <input
-              type="email"
-              className="field"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="username"
-            />
-          </div>
-          <div>
-            <label className="label">Пароль</label>
-            <div className="relative">
+
+        {step === "credentials" ? (
+          <form onSubmit={(e) => void onCredentialsSubmit(e)} className="space-y-4">
+            <div>
+              <label className="label">Email</label>
               <input
-                type={showPassword ? "text" : "password"}
-                className="field pr-11"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                type="email"
+                className="field"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
-                autoComplete="current-password"
+                autoComplete="username"
               />
-              <button
-                type="button"
-                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition hover:text-slate-700"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
-                tabIndex={-1}
-              >
-                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-              </button>
             </div>
-          </div>
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
-          <button type="submit" className="btn-primary w-full" disabled={loading}>
-            {loading ? "Вход…" : "Войти"}
-          </button>
-        </form>
+            <div>
+              <label className="label">Пароль</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="field pr-11"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition hover:text-slate-700"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </button>
+              </div>
+            </div>
+            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+            <button type="submit" className="btn-primary w-full" disabled={loading}>
+              {loading ? "Вход…" : "Войти"}
+            </button>
+          </form>
+        ) : (
+          <form
+            onSubmit={(e) => void onChangePasswordSubmit(e)}
+            className="space-y-4"
+          >
+            <div>
+              <label className="label">Email</label>
+              <input
+                type="email"
+                className="field bg-slate-50"
+                value={pendingUser?.email ?? email}
+                disabled
+                readOnly
+              />
+            </div>
+            <div>
+              <label className="label">Новый пароль</label>
+              <input
+                type="password"
+                className="field"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                autoComplete="new-password"
+                placeholder="мин. 8 символов, буква и цифра"
+              />
+            </div>
+            <div>
+              <label className="label">Подтвердите пароль</label>
+              <input
+                type="password"
+                className="field"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                autoComplete="new-password"
+              />
+            </div>
+            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+            <button type="submit" className="btn-primary w-full" disabled={loading}>
+              {loading ? "Сохранение…" : "Установить пароль и войти"}
+            </button>
+            <button
+              type="button"
+              className="w-full text-sm text-slate-500 hover:text-slate-800"
+              disabled={loading}
+              onClick={() => {
+                setStep("credentials");
+                setPendingToken(null);
+                setPendingUser(null);
+                setNewPassword("");
+                setConfirmPassword("");
+                setError(null);
+              }}
+            >
+              Назад ко входу
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

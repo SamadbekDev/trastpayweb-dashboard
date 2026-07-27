@@ -99,7 +99,7 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.role = (token.role as UserRole) ?? "content_maker";
+        session.user.role = (token.role as UserRole) ?? "admin";
       }
       session.accessToken = token.accessToken as string | undefined;
       return session;

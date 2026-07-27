@@ -3,7 +3,7 @@
 import { useEffect, useState, type DragEvent } from "react";
 import {
   useContent,
-  displayL,
+  useDisplayL,
   fromPlain,
 } from "@/modules/content";
 import { createItemId } from "./createItemId";
@@ -46,6 +46,7 @@ function GripIcon() {
 
 export function ProductTabsSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const section = content.productTabs;
   const [activeId, setActiveId] = useState<string | undefined>(
     section.tabs[0]?.id
@@ -107,7 +108,7 @@ export function ProductTabsSection() {
   }
 
   return (
-    <SectionFrame title={displayL(section.title)}>
+    <SectionFrame title={d(section.title)}>
       <div className="mb-4">
         <LocalizedInput
           label="Section Title"
@@ -140,7 +141,7 @@ export function ProductTabsSection() {
               }`}
             >
               <span className="block pointer-events-none">
-                {displayL(tab.label) || "Таб"}
+                {d(tab.label) || "Таб"}
               </span>
             </button>
           );
@@ -197,7 +198,7 @@ export function ProductTabsSection() {
 
       {activeTab ? (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {activeTab.cards.map((card, index) => {
               const isDragging = dragIndex === index;
               const isDropTarget =

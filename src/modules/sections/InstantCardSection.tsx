@@ -1,15 +1,16 @@
 "use client";
 
-import { useContent, displayL } from "@/modules/content";
+import { useContent, useDisplayL } from "@/modules/content";
 import { LocalizedInput } from "./LocalizedInput";
 import { SectionFrame, SectionImage } from "./primitives";
 
 export function InstantCardSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const section = content.instantCard;
 
   return (
-    <SectionFrame title={displayL(section.title)}>
+    <SectionFrame title={d(section.title)}>
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <LocalizedInput
           label="Title"

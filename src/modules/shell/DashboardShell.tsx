@@ -30,6 +30,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   // Avoid SSR/client markup mismatch from session + localStorage-driven UI.
   const [mounted, setMounted] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -46,6 +48,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(id);
   }, [message, clearMessage]);
 
+  // Close sidebar on route change (mobile)
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [router]);
+
   const showEmptySkeleton =
     !mounted ||
     status !== "authenticated" ||
@@ -55,10 +62,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <DashboardNav />
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black/40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden
+        />
+      )}
+
+      <DashboardNav open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <DraftToolbar />
+        <DraftToolbar onMenuToggle={() => setSidebarOpen((v) => !v)} />
 
         {mounted && error ? (
           <div className="flex shrink-0 items-center justify-between gap-3 bg-red-50 px-6 py-2 text-sm text-red-700">
@@ -73,7 +89,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         ) : null}
 
-        <main className="min-h-0 flex-1 overflow-y-auto bg-[#eceff3] p-6 dark:bg-slate-900">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-[#eceff3] p-4 sm:p-6 dark:bg-slate-900">
           {showEmptySkeleton ? <EmptySectionsSkeleton /> : children}
         </main>
       </div>

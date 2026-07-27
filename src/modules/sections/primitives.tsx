@@ -18,7 +18,7 @@ export function SectionFrame({
 }: Props) {
   return (
     <section
-      className={`relative min-h-[420px] overflow-hidden rounded-2xl border border-dashed border-slate-300 bg-[#f3f4f6] dark:border-slate-700 dark:bg-slate-800 p-6 ${
+      className={`relative min-h-[420px] overflow-x-auto rounded-2xl border border-dashed border-slate-300 bg-[#f3f4f6] dark:border-slate-700 dark:bg-slate-800 p-6 ${
         locked ? "opacity-70" : ""
       } ${className}`}
     >

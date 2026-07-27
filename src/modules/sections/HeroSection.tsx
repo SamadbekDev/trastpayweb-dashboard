@@ -1,12 +1,13 @@
 "use client";
 
-import { useContent, displayL } from "@/modules/content";
+import { useContent, useDisplayL } from "@/modules/content";
 import { ColorPicker } from "./ColorPicker";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionImage, SectionFrame } from "./primitives";
 
 export function HeroSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const hero = content.hero;
 
   function patch(p: Partial<typeof hero>) {
@@ -14,7 +15,7 @@ export function HeroSection() {
   }
 
   return (
-    <SectionFrame title={displayL(hero.title) || "Hero"}>
+    <SectionFrame title={d(hero.title) || "Hero"}>
       <div className="grid min-h-[340px] gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="flex flex-col justify-center gap-4">
           <LocalizedInput

@@ -7,12 +7,25 @@ import { SECTION_LABELS_BY_LANG } from "@/i18n/sectionLabels";
 import { EDITABLE_SECTIONS, LOCKED_SECTIONS } from "@/modules/sections";
 import { APP_VERSION } from "@/shared/version";
 
-export function DashboardNav() {
+type Props = {
+  open: boolean;
+  onClose: () => void;
+};
+
+export function DashboardNav({ open, onClose }: Props) {
   const { lang, t } = useI18n();
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+    <aside
+      className={`
+        fixed inset-y-0 left-0 z-30 flex h-screen w-64 shrink-0 flex-col
+        border-r border-slate-200 bg-white transition-transform duration-300
+        dark:border-slate-800 dark:bg-slate-950
+        lg:relative lg:translate-x-0
+        ${open ? "translate-x-0" : "-translate-x-full"}
+      `}
+    >
       <div className="shrink-0 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
           {t("appName")}
@@ -24,6 +37,7 @@ export function DashboardNav() {
       <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
         <Link
           href="/dashboard"
+          onClick={onClose}
           className={`block rounded-lg px-3 py-2 text-sm font-medium ${
             pathname === "/dashboard"
               ? "bg-blue-50 text-brand-blue"
@@ -39,6 +53,7 @@ export function DashboardNav() {
             <Link
               key={key}
               href={href}
+              onClick={onClose}
               className={`block rounded-lg px-3 py-2 text-sm font-medium ${
                 active
                   ? "bg-blue-50 text-brand-blue"

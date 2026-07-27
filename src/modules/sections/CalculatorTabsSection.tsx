@@ -1,16 +1,17 @@
 "use client";
 
-import { useContent, displayL, fromPlain } from "@/modules/content";
+import { useContent, useDisplayL, fromPlain } from "@/modules/content";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
 import { SectionFrame } from "./primitives";
 
 export function CalculatorTabsSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const section = content.calculatorTabs;
 
   return (
-    <SectionFrame title={displayL(section.title)}>
+    <SectionFrame title={d(section.title)}>
       <LocalizedInput
         label="Section Title"
         className="field text-xl font-bold"

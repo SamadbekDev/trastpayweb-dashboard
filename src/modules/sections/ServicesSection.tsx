@@ -1,15 +1,16 @@
 "use client";
 
-import { useContent, displayL } from "@/modules/content";
+import { useContent, useDisplayL } from "@/modules/content";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionFrame } from "./primitives";
 
 export function ServicesSection() {
   const { content, setContent } = useContent();
+  const d = useDisplayL();
   const s = content.services;
 
   return (
-    <SectionFrame title={displayL(s.title)}>
+    <SectionFrame title={d(s.title)}>
       <LocalizedInput
         label="Section Title"
         className="field text-xl font-bold"
@@ -37,7 +38,7 @@ export function ServicesSection() {
           <div className="mt-3 space-y-3">
             {s.currencies.map((row) => (
               <div key={row.id} className="space-y-2 rounded-lg bg-slate-50 p-2">
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <DynamicField label="Code">
                     <input
                       className="field"

@@ -16,15 +16,10 @@ export const TRANSLATIONS = {
     locked: "Заблокировано",
     sectionSkeleton: "Скелет секции",
     save: "Сохранить в черновик",
-    draft: "Черновик",
-    published: "Опубликовано",
     uiDynamicHint: "Клик — выбрать. Двойной клик — переименовать.",
     themeLight: "Светлая",
     themeDark: "Тёмная",
     accountSettings: "Настройки аккаунта",
-    dynamicSkeletonTitle: "Dynamic content skeleton — backend integration",
-    dynamicSkeletonBody:
-      "Header va depozit kalkulyatori bloklangan. Qolgan bo‘limlar — bir xil skeleton-blok. DYNAMIC belgisi bilan maydonlarni tahrirlang.",
   },
   en: {
     appName: "Trastbank CMS",
@@ -41,15 +36,10 @@ export const TRANSLATIONS = {
     locked: "Locked",
     sectionSkeleton: "Section skeleton",
     save: "Save to draft",
-    draft: "Draft",
-    published: "Published",
     uiDynamicHint: "Click — select. Double-click — rename.",
     themeLight: "Light",
     themeDark: "Dark",
     accountSettings: "Account Setting",
-    dynamicSkeletonTitle: "Dynamic content skeleton — backend integration",
-    dynamicSkeletonBody:
-      "Header and deposit calculator are locked. The remaining sections use the same skeleton block — edit fields marked with DYNAMIC.",
   },
   uz: {
     appName: "Trastbank CMS",
@@ -66,15 +56,10 @@ export const TRANSLATIONS = {
     locked: "Bloklangan",
     sectionSkeleton: "Bo‘lim skeletoni",
     save: "Draftga saqlash",
-    draft: "Draft",
-    published: "Published",
     uiDynamicHint: "Klik — tanlash. Ikki marta klik — nomini o‘zgartirish.",
     themeLight: "Yorug‘",
     themeDark: "Qorong‘i",
     accountSettings: "Hisob sozlamalari",
-    dynamicSkeletonTitle: "Dynamic content skeleton — backend integration",
-    dynamicSkeletonBody:
-      "Header va depozit kalkulyatori bloklangan. Qolgan bo‘limlar — bir xil skeleton-blok. DYNAMIC belgisi bilan maydonlarni tahrirlang.",
   },
 } satisfies Record<Lang, Record<string, string>>;
 

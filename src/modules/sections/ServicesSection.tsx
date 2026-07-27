@@ -38,7 +38,7 @@ export function ServicesSection() {
           <div className="mt-3 space-y-3">
             {s.currencies.map((row) => (
               <div key={row.id} className="space-y-2 rounded-lg bg-slate-50 p-2">
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <DynamicField label="Code">
                     <input
                       className="field"

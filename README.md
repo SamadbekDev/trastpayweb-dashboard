@@ -55,7 +55,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Сайт: http://localhost:3000
+Сайт: http://localhost:3001
 
 ### 3. MongoDB
 

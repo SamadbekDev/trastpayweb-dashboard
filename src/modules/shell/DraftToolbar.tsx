@@ -14,17 +14,45 @@ type Props = {
 export function DraftToolbar({ onMenuToggle }: Props) {
   const { t } = useI18n();
   const { data: session, status } = useSession();
-  const { meta, saving, publishing, saveDraft, publish, loading, backendAvailable } =
-    useContentState();
+  const {
+    meta,
+    saving,
+    publishing,
+    isDirty,
+    saveDraft,
+    publish,
+    loading,
+    backendAvailable,
+  } = useContentState();
+
   const isPublisher =
     status === "authenticated" && session?.user?.role === "super_admin";
   const actionsDisabled =
-    status !== "authenticated" || saving || loading || !backendAvailable;
+    status !== "authenticated" || saving || publishing || loading || !backendAvailable;
+
+  const canPublish =
+    isDirty || Boolean(meta.hasUnpublishedChanges);
+  const publishDisabled = actionsDisabled || !canPublish;
+
+  const statusLabel = !backendAvailable
+    ? "Backend недоступен"
+    : isDirty
+      ? t("statusUnsaved")
+      : meta.hasUnpublishedChanges
+        ? t("statusHasDraft")
+        : t("statusDraftMatched");
+
+  const statusClass = !backendAvailable
+    ? "bg-slate-100 text-slate-600"
+    : isDirty
+      ? "bg-orange-100 text-orange-800"
+      : meta.hasUnpublishedChanges
+        ? "bg-amber-100 text-amber-800"
+        : "bg-emerald-100 text-emerald-800";
 
   return (
     <header className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:px-6 dark:border-slate-800 dark:bg-slate-950">
       <div className="flex flex-wrap items-center gap-2">
-        {/* Hamburger — only on < lg */}
         <button
           type="button"
           aria-label="Открыть меню"
@@ -38,37 +66,33 @@ export function DraftToolbar({ onMenuToggle }: Props) {
           </svg>
         </button>
 
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            !backendAvailable
-              ? "bg-slate-100 text-slate-600"
-              : meta.hasUnpublishedChanges
-                ? "bg-amber-100 text-amber-800"
-                : "bg-emerald-100 text-emerald-800"
-          }`}
-        >
-          {!backendAvailable
-            ? "Backend недоступен"
-            : meta.hasUnpublishedChanges
-              ? t("statusHasDraft")
-              : t("statusDraftMatched")}
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusClass}`}>
+          {statusLabel}
         </span>
+
         <button
           type="button"
-          className="btn-primary"
-          disabled={actionsDisabled}
+          className="btn-secondary"
+          disabled={actionsDisabled || !isDirty}
+          title={!isDirty ? t("statusDraftMatched") : undefined}
           onClick={() => void saveDraft()}
         >
           {saving ? t("saving") : t("saveDraft")}
         </button>
+
         {isPublisher ? (
           <button
             type="button"
-            className="btn-secondary"
-            disabled={actionsDisabled}
+            className="btn-primary"
+            disabled={publishDisabled}
+            title={publishDisabled && !actionsDisabled ? t("publishDisabledHint") : undefined}
             onClick={() => void publish()}
           >
-            {publishing ? t("publishing") : t("publish")}
+            {publishing
+              ? t("publishing")
+              : isDirty
+                ? t("saveAndPublish")
+                : t("publish")}
           </button>
         ) : null}
       </div>

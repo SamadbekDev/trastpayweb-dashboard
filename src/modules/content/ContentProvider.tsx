@@ -27,11 +27,14 @@ type ContentState = {
   loading: boolean;
   saving: boolean;
   publishing: boolean;
+  /** Local edits not yet saved to draft API. */
+  isDirty: boolean;
   /** True when draft was loaded from API successfully. */
   backendAvailable: boolean;
   message: string | null;
   error: string | null;
   saveDraft: () => Promise<void>;
+  /** Saves draft first if dirty, then publishes. */
   publish: () => Promise<void>;
   reload: () => Promise<void>;
   clearMessage: () => void;
@@ -45,13 +48,8 @@ type LoadedContent = Omit<ContentState, "content" | "setContent"> & {
 
 const ContentContext = createContext<ContentState | null>(null);
 
-function applyDraft(
-  response: { content: SiteContent; meta: ContentMeta },
-  setContent: React.Dispatch<React.SetStateAction<SiteContent | null>>,
-  setMeta: React.Dispatch<React.SetStateAction<ContentMeta>>
-) {
-  setContent(response.content);
-  setMeta(response.meta);
+function snapshot(content: SiteContent): string {
+  return JSON.stringify(content);
 }
 
 /**
@@ -61,6 +59,7 @@ function applyDraft(
 export function ContentProvider({ children }: { children: ReactNode }) {
   const { status } = useSession();
   const [content, setContent] = useState<SiteContent | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const [meta, setMeta] = useState<ContentMeta>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -69,16 +68,32 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const applyDraft = useCallback(
+    (response: { content: SiteContent; meta: ContentMeta }) => {
+      setContent(response.content);
+      setMeta(response.meta);
+      setSavedSnapshot(snapshot(response.content));
+    },
+    []
+  );
+
+  const isDirty = useMemo(() => {
+    if (!content || savedSnapshot === null) return false;
+    return snapshot(content) !== savedSnapshot;
+  }, [content, savedSnapshot]);
+
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     setMessage(null);
     try {
-      applyDraft(await loadDraft(), setContent, setMeta);
+      applyDraft(await loadDraft());
       setBackendAvailable(true);
     } catch (e) {
       // Keep layout alive with empty content, not a thrown render.
-      setContent(createEmptyContent());
+      const empty = createEmptyContent();
+      setContent(empty);
+      setSavedSnapshot(snapshot(empty));
       setMeta({});
       setBackendAvailable(false);
       setError(
@@ -89,14 +104,16 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applyDraft]);
 
   useEffect(() => {
     if (status === "loading") return;
 
     if (status === "unauthenticated") {
       setLoading(false);
-      setContent(createEmptyContent());
+      const empty = createEmptyContent();
+      setContent(empty);
+      setSavedSnapshot(snapshot(empty));
       setBackendAvailable(false);
       setError("Требуется авторизация");
       return;
@@ -111,7 +128,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setMessage(null);
     setError(null);
     try {
-      applyDraft(await saveDraftContent(content), setContent, setMeta);
+      applyDraft(await saveDraftContent(content));
       setBackendAvailable(true);
       setMessage("Успешно сохранен в черновик");
     } catch (e) {
@@ -120,24 +137,30 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     } finally {
       setSaving(false);
     }
-  }, [content, backendAvailable]);
+  }, [content, backendAvailable, applyDraft]);
 
   const publish = useCallback(async () => {
-    if (!backendAvailable) return;
+    if (!backendAvailable || !content) return;
     setPublishing(true);
     setMessage(null);
     setError(null);
     try {
-      applyDraft(await publishDraft(), setContent, setMeta);
+      const dirty = snapshot(content) !== savedSnapshot;
+      if (dirty) {
+        applyDraft(await saveDraftContent(content));
+      }
+      applyDraft(await publishDraft());
       setBackendAvailable(true);
-      setMessage("Успешно опубликован");
+      setMessage(
+        dirty ? "Сохранено в черновик и опубликовано" : "Успешно опубликован"
+      );
     } catch (e) {
       setBackendAvailable(false);
       setError(e instanceof Error ? e.message : "Ошибка публикации");
     } finally {
       setPublishing(false);
     }
-  }, [backendAvailable]);
+  }, [backendAvailable, content, savedSnapshot, applyDraft]);
 
   const clearMessage = useCallback(() => {
     setMessage(null);
@@ -151,6 +174,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       loading,
       saving,
       publishing,
+      isDirty,
       backendAvailable,
       message,
       error,
@@ -165,6 +189,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       loading,
       saving,
       publishing,
+      isDirty,
       backendAvailable,
       message,
       error,

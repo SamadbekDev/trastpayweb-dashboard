@@ -1,4 +1,4 @@
-import { siteContentSchema, type SiteContent } from "./types";
+import { siteContentSchema, type LocalizedString, type SiteContent } from "./types";
 
 export type ContentMeta = {
   updatedAt?: string;
@@ -14,6 +14,39 @@ export type DraftResponse = {
   content: SiteContent;
   meta: ContentMeta;
 };
+
+const DEFAULT_CURRENCY_NAMES: Record<string, LocalizedString> = {
+  USD: {
+    ru: "Доллар США (USD)",
+    uz: "AQSH dollari (USD)",
+    en: "US Dollar (USD)",
+  },
+  EUR: {
+    ru: "Евро (EUR)",
+    uz: "Yevro (EUR)",
+    en: "Euro (EUR)",
+  },
+  CNY: {
+    ru: "Китайский юань (CNY)",
+    uz: "Xitoy yuani (CNY)",
+    en: "Chinese Yuan (CNY)",
+  },
+};
+
+function withDefaultCurrencyNames(content: SiteContent): SiteContent {
+  return {
+    ...content,
+    services: {
+      ...content.services,
+      currencies: content.services.currencies.map((row) => {
+        const hasName = Boolean(row.name.ru || row.name.uz || row.name.en);
+        if (hasName) return row;
+        const fallback = DEFAULT_CURRENCY_NAMES[row.code.toUpperCase()];
+        return fallback ? { ...row, name: fallback } : row;
+      }),
+    },
+  };
+}
 
 function readError(data: unknown, fallback: string): string {
   if (!data || typeof data !== "object") return fallback;
@@ -43,7 +76,7 @@ export function parseDraftResponse(data: unknown): DraftResponse {
     throw new Error("Некорректный формат контента с сервера");
   }
   return {
-    content: parsed.data,
+    content: withDefaultCurrencyNames(parsed.data),
     meta: payload.meta ?? {},
   };
 }

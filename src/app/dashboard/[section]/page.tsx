@@ -1,7 +1,7 @@
 "use client";
 
 import { notFound } from "next/navigation";
-import { useContent, useContentState } from "@/modules/content";
+import { useContentState } from "@/modules/content";
 import {
   EDITABLE_SECTIONS,
   EmptySectionsSkeleton,
@@ -19,7 +19,6 @@ export default function SectionPage({
   params: { section: string };
 }) {
   const { loading, backendAvailable, content } = useContentState();
-  const { saveDraft, saving } = useContent();
   const section = params.section as EditableSectionKey;
   const { lang, t } = useI18n();
 
@@ -33,23 +32,13 @@ export default function SectionPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            {t("sectionSkeleton")}
-          </p>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-            {SECTION_LABELS_BY_LANG[lang][section]}
-          </h2>
-        </div>
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={saving}
-          onClick={() => void saveDraft()}
-        >
-          {saving ? t("saving") : t("saveDraft")}
-        </button>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          {t("sectionSkeleton")}
+        </p>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+          {SECTION_LABELS_BY_LANG[lang][section]}
+        </h2>
       </div>
       <SectionView sectionKey={section} />
     </div>

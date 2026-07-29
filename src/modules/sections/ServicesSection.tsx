@@ -2,7 +2,7 @@
 
 import { useContent, useDisplayL } from "@/modules/content";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionFrame } from "./primitives";
+import { DynamicField, SectionFrame, SectionImage } from "./primitives";
 
 export function ServicesSection() {
   const { content, setContent } = useContent();
@@ -35,126 +35,176 @@ export function ServicesSection() {
               })
             }
           />
+          <p className="mt-2 text-[11px] text-slate-500">
+            Код, название и курсы валют приходят из внешнего API и здесь не
+            редактируются.
+          </p>
           <div className="mt-3 space-y-3">
             {s.currencies.map((row) => (
               <div key={row.id} className="space-y-2 rounded-lg bg-slate-50 p-2">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <DynamicField label="Code">
+                  <DynamicField label="Code (API)">
                     <input
-                      className="field"
+                      className="field bg-slate-100 text-slate-500"
                       value={row.code}
-                      onChange={(e) =>
-                        setContent({
-                          ...content,
-                          services: {
-                            ...s,
-                            currencies: s.currencies.map((c) =>
-                              c.id === row.id
-                                ? { ...c, code: e.target.value }
-                                : c
-                            ),
-                          },
-                        })
-                      }
+                      disabled
+                      readOnly
                     />
                   </DynamicField>
-                  <DynamicField label="Sell">
+                  <DynamicField label="Sell (API)">
                     <input
-                      className="field"
+                      className="field bg-slate-100 text-slate-500"
                       value={row.sell}
-                      onChange={(e) =>
-                        setContent({
-                          ...content,
-                          services: {
-                            ...s,
-                            currencies: s.currencies.map((c) =>
-                              c.id === row.id
-                                ? { ...c, sell: e.target.value }
-                                : c
-                            ),
-                          },
-                        })
-                      }
+                      disabled
+                      readOnly
                     />
                   </DynamicField>
-                  <DynamicField label="Buy">
+                  <DynamicField label="Buy (API)">
                     <input
-                      className="field"
+                      className="field bg-slate-100 text-slate-500"
                       value={row.buy}
-                      onChange={(e) =>
-                        setContent({
-                          ...content,
-                          services: {
-                            ...s,
-                            currencies: s.currencies.map((c) =>
-                              c.id === row.id
-                                ? { ...c, buy: e.target.value }
-                                : c
-                            ),
-                          },
-                        })
-                      }
+                      disabled
+                      readOnly
                     />
                   </DynamicField>
                 </div>
-                <LocalizedInput
-                  label="Currency name"
-                  className="field text-sm"
-                  value={row.name}
-                  onChange={(name) =>
-                    setContent({
-                      ...content,
-                      services: {
-                        ...s,
-                        currencies: s.currencies.map((c) =>
-                          c.id === row.id ? { ...c, name } : c
-                        ),
-                      },
-                    })
-                  }
-                />
+                <DynamicField label="Currency name (API)">
+                  <input
+                    className="field bg-slate-100 text-sm text-slate-500"
+                    value={d(row.name)}
+                    disabled
+                    readOnly
+                  />
+                </DynamicField>
               </div>
             ))}
+          </div>
+
+          <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+            <LocalizedInput
+              label="Больше валют — текст"
+              className="field font-semibold"
+              value={s.moreCurrenciesText}
+              onChange={(moreCurrenciesText) =>
+                setContent({
+                  ...content,
+                  services: { ...s, moreCurrenciesText },
+                })
+              }
+            />
+            <DynamicField label="Больше валют — ссылка">
+              <input
+                className="field"
+                value={s.moreCurrenciesHref ?? ""}
+                onChange={(e) =>
+                  setContent({
+                    ...content,
+                    services: { ...s, moreCurrenciesHref: e.target.value },
+                  })
+                }
+                placeholder="https://…"
+              />
+            </DynamicField>
+            <LocalizedInput
+              label="Нижний текст (disclaimer)"
+              className="field text-sm"
+              multiline
+              rows={4}
+              value={s.ratesDisclaimer}
+              onChange={(ratesDisclaimer) =>
+                setContent({
+                  ...content,
+                  services: { ...s, ratesDisclaimer },
+                })
+              }
+            />
+            <LocalizedInput
+              label="Текст ссылки в disclaimer (по ссылке)"
+              className="field text-sm"
+              value={s.ratesDisclaimerLinkText}
+              onChange={(ratesDisclaimerLinkText) =>
+                setContent({
+                  ...content,
+                  services: { ...s, ratesDisclaimerLinkText },
+                })
+              }
+            />
+            <DynamicField label="Ссылка disclaimer (по ссылке)">
+              <input
+                className="field"
+                value={s.ratesDisclaimerLinkHref ?? ""}
+                onChange={(e) =>
+                  setContent({
+                    ...content,
+                    services: {
+                      ...s,
+                      ratesDisclaimerLinkHref: e.target.value,
+                    },
+                  })
+                }
+                placeholder="https://…"
+              />
+            </DynamicField>
           </div>
         </div>
         <div className="space-y-3">
           {s.cards.map((card) => (
             <div
               key={card.id}
-              className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-slate-200"
+              className="grid gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200 sm:grid-cols-[1fr_auto]"
             >
-              <LocalizedInput
-                label="Card title"
-                className="field font-semibold"
-                value={card.title}
-                onChange={(title) =>
-                  setContent({
-                    ...content,
-                    services: {
-                      ...s,
-                      cards: s.cards.map((c) =>
-                        c.id === card.id ? { ...c, title } : c
-                      ),
-                    },
-                  })
-                }
-              />
-              <LocalizedInput
-                label="Card description"
-                className="field text-sm"
-                value={card.description}
-                onChange={(description) =>
-                  setContent({
-                    ...content,
-                    services: {
-                      ...s,
-                      cards: s.cards.map((c) =>
-                        c.id === card.id ? { ...c, description } : c
-                      ),
-                    },
-                  })
-                }
-              />
+              <div className="space-y-2">
+                <LocalizedInput
+                  label="Card title"
+                  className="field font-semibold"
+                  value={card.title}
+                  onChange={(title) =>
+                    setContent({
+                      ...content,
+                      services: {
+                        ...s,
+                        cards: s.cards.map((c) =>
+                          c.id === card.id ? { ...c, title } : c
+                        ),
+                      },
+                    })
+                  }
+                />
+                <LocalizedInput
+                  label="Card description"
+                  className="field text-sm"
+                  value={card.description}
+                  onChange={(description) =>
+                    setContent({
+                      ...content,
+                      services: {
+                        ...s,
+                        cards: s.cards.map((c) =>
+                          c.id === card.id ? { ...c, description } : c
+                        ),
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="w-full sm:w-28">
+                <SectionImage
+                  className="h-24 w-full sm:h-28 sm:w-28"
+                  label="Icon"
+                  src={card.icon || undefined}
+                  onChange={(icon) =>
+                    setContent({
+                      ...content,
+                      services: {
+                        ...s,
+                        cards: s.cards.map((c) =>
+                          c.id === card.id ? { ...c, icon } : c
+                        ),
+                      },
+                    })
+                  }
+                />
+              </div>
             </div>
           ))}
         </div>

@@ -68,3 +68,24 @@ export async function createUser(input: {
 
   return data as AdminUser;
 }
+
+export async function deleteUser(id: string): Promise<{ id: string }> {
+  const res = await fetch(`/api/users/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  const data = (await res.json().catch(() => ({}))) as
+    | { id: string }
+    | ApiErrorBody;
+
+  if (!res.ok) {
+    throw new Error(
+      readApiError(data as ApiErrorBody, "Не удалось удалить админа")
+    );
+  }
+
+  if (!data || typeof data !== "object" || !("id" in data)) {
+    throw new Error("Некорректный ответ сервера");
+  }
+
+  return data as { id: string };
+}

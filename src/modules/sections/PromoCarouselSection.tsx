@@ -3,7 +3,7 @@
 import { useContent, useDisplayL, fromPlain } from "@/modules/content";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { SectionImage, SectionFrame } from "./primitives";
+import { DynamicField, SectionImage, SectionFrame } from "./primitives";
 
 export function PromoCarouselSection() {
   const { content, setContent } = useContent();
@@ -80,6 +80,24 @@ export function PromoCarouselSection() {
                 })
               }
             />
+            <DynamicField label="Link URL">
+              <input
+                className="field text-sm"
+                value={slide.href ?? ""}
+                placeholder="https://…"
+                onChange={(e) =>
+                  setContent({
+                    ...content,
+                    promoCarousel: {
+                      ...section,
+                      slides: section.slides.map((s) =>
+                        s.id === slide.id ? { ...s, href: e.target.value } : s
+                      ),
+                    },
+                  })
+                }
+              />
+            </DynamicField>
             <button
               type="button"
               className="btn-danger"
@@ -113,6 +131,7 @@ export function PromoCarouselSection() {
                   title: fromPlain("Новый слайд"),
                   description: fromPlain("Описание"),
                   image: "",
+                  href: "",
                 },
               ],
             },

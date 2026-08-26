@@ -186,6 +186,26 @@ export function ServicesSection() {
                     })
                   }
                 />
+                <DynamicField label="Link URL">
+                  <input
+                    className="field text-sm"
+                    value={card.href ?? ""}
+                    placeholder="https://…"
+                    onChange={(e) =>
+                      setContent({
+                        ...content,
+                        services: {
+                          ...s,
+                          cards: s.cards.map((c) =>
+                            c.id === card.id
+                              ? { ...c, href: e.target.value }
+                              : c
+                          ),
+                        },
+                      })
+                    }
+                  />
+                </DynamicField>
               </div>
               <div className="w-full sm:w-28">
                 <SectionImage

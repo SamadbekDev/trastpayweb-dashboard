@@ -52,29 +52,59 @@ export function MobileAppSection() {
             />
           </DynamicField>
           <div className="grid gap-2 sm:grid-cols-2">
-            <LocalizedInput
-              label="Android button"
-              value={m.androidButtonText}
-              onChange={(androidButtonText) =>
-                setContent({
-                  ...content,
-                  mobileApp: { ...m, androidButtonText },
-                })
-              }
-            />
-            <LocalizedInput
-              label="iOS button"
-              value={m.iosButtonText}
-              onChange={(iosButtonText) =>
-                setContent({
-                  ...content,
-                  mobileApp: { ...m, iosButtonText },
-                })
-              }
-            />
+            <div className="space-y-2">
+              <LocalizedInput
+                label="Android button"
+                value={m.androidButtonText}
+                onChange={(androidButtonText) =>
+                  setContent({
+                    ...content,
+                    mobileApp: { ...m, androidButtonText },
+                  })
+                }
+              />
+              <DynamicField label="Android link">
+                <input
+                  className="field"
+                  value={m.androidHref ?? ""}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      mobileApp: { ...m, androidHref: e.target.value },
+                    })
+                  }
+                  placeholder="https://…"
+                />
+              </DynamicField>
+            </div>
+            <div className="space-y-2">
+              <LocalizedInput
+                label="iOS button"
+                value={m.iosButtonText}
+                onChange={(iosButtonText) =>
+                  setContent({
+                    ...content,
+                    mobileApp: { ...m, iosButtonText },
+                  })
+                }
+              />
+              <DynamicField label="iOS link">
+                <input
+                  className="field"
+                  value={m.iosHref ?? ""}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      mobileApp: { ...m, iosHref: e.target.value },
+                    })
+                  }
+                  placeholder="https://…"
+                />
+              </DynamicField>
+            </div>
           </div>
           <SectionImage
-            className="h-28"
+            className="h-16 w-16"
             label="App Icon"
             src={m.icon}
             onChange={(icon) =>

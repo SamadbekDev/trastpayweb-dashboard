@@ -38,6 +38,7 @@ export const cardSchema = z.object({
   title: localizedStringSchema,
   subtitle: localizedStringSchema,
   image: z.string(),
+  href: z.string().optional().default(""),
 });
 
 export const tabSchema = z.object({
@@ -51,6 +52,7 @@ export const slideSchema = z.object({
   title: localizedStringSchema,
   description: localizedStringSchema,
   image: z.string(),
+  href: z.string().optional().default(""),
 });
 
 export const stepSchema = z.object({
@@ -73,6 +75,7 @@ export const serviceCardSchema = z.object({
   title: localizedStringSchema,
   description: localizedStringSchema,
   icon: z.string(),
+  href: z.string().optional().default(""),
 });
 
 export const featureSchema = z.object({

@@ -8,7 +8,7 @@ import {
 } from "@/modules/content";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { SectionImage, SectionFrame } from "./primitives";
+import { DynamicField, SectionImage, SectionFrame } from "./primitives";
 
 function swapCards<T>(cards: T[], fromIndex: number, toIndex: number): T[] {
   if (
@@ -293,6 +293,29 @@ export function ProductTabsSection() {
                       )
                     }
                   />
+                  <DynamicField label="Link URL">
+                    <input
+                      className="field text-xs"
+                      value={card.href ?? ""}
+                      placeholder="https://…"
+                      onChange={(e) =>
+                        updateTabs(
+                          section.tabs.map((t) =>
+                            t.id === activeTab.id
+                              ? {
+                                  ...t,
+                                  cards: t.cards.map((c) =>
+                                    c.id === card.id
+                                      ? { ...c, href: e.target.value }
+                                      : c
+                                  ),
+                                }
+                              : t
+                          )
+                        )
+                      }
+                    />
+                  </DynamicField>
                   <button
                     type="button"
                     className="btn-danger text-xs"
@@ -331,6 +354,7 @@ export function ProductTabsSection() {
                             title: fromPlain("Новая карточка"),
                             subtitle: fromPlain("Описание"),
                             image: "",
+                            href: "",
                           },
                         ],
                       }

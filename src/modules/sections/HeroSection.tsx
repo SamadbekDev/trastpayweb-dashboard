@@ -1,6 +1,8 @@
 "use client";
 
-import { useContent, useDisplayL } from "@/modules/content";
+import { useContent, useDisplayL, emptyL } from "@/modules/content";
+import { useI18n } from "@/i18n/useI18n";
+import { SECTION_LABELS_BY_LANG } from "@/i18n/sectionLabels";
 import { ColorPicker } from "./ColorPicker";
 import {
   formatHeroBackground,
@@ -12,9 +14,10 @@ import { DynamicField, SectionImage, SectionFrame } from "./primitives";
 
 export function HeroSection() {
   const { content, setContent } = useContent();
+  const { lang } = useI18n();
   const d = useDisplayL();
   const hero = content.hero;
-  const { from, to } = parseHeroBackground(hero.backgroundColor);
+  const { from, to } = parseHeroBackground(hero.backgroundColor || "");
 
   function patch(p: Partial<typeof hero>) {
     setContent({ ...content, hero: { ...hero, ...p } });
@@ -24,25 +27,36 @@ export function HeroSection() {
     patch({ backgroundColor: formatHeroBackground(nextFrom, nextTo) });
   }
 
+  function updateSideCard(
+    id: string,
+    patchCard: Partial<(typeof hero.sideCards)[number]>
+  ) {
+    patch({
+      sideCards: hero.sideCards.map((c) =>
+        c.id === id ? { ...c, ...patchCard } : c
+      ),
+    });
+  }
+
   return (
-    <SectionFrame title={d(hero.title) || "Hero"}>
+    <SectionFrame title={d(hero.title) || SECTION_LABELS_BY_LANG[lang].hero}>
       <div
         className="mb-4 h-10 w-full rounded-lg ring-1 ring-slate-200 dark:ring-slate-700"
-        style={heroBackgroundStyle(hero.backgroundColor)}
+        style={heroBackgroundStyle(hero.backgroundColor || "")}
         title={hero.backgroundColor}
       />
       <div className="grid min-h-[340px] gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="flex flex-col justify-center gap-4">
           <LocalizedInput
-            label="Large Headline Text"
+            label="Headline"
             className="field text-lg font-semibold"
             value={hero.title}
             onChange={(title) => patch({ title })}
           />
           <LocalizedInput
-            label="Sub-headline / Highlight"
-            value={hero.highlightText}
-            onChange={(highlightText) => patch({ highlightText })}
+            label="Subtitle"
+            value={hero.subtitle}
+            onChange={(subtitle) => patch({ subtitle })}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <LocalizedInput
@@ -50,7 +64,7 @@ export function HeroSection() {
               value={hero.buttonText}
               onChange={(buttonText) => patch({ buttonText })}
             />
-            <DynamicField label="Dynamic URL Link">
+            <DynamicField label="Button URL">
               <input
                 className="field"
                 value={hero.buttonHref ?? ""}
@@ -74,54 +88,85 @@ export function HeroSection() {
                   />
                 ) : null}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  className="field max-w-full flex-1 font-mono text-sm"
-                  value={hero.backgroundColor}
-                  onChange={(e) => patch({ backgroundColor: e.target.value })}
-                  placeholder="#08192B #1B5491"
-                />
-                {to ? (
-                  <button
-                    type="button"
-                    className="btn-secondary text-xs"
-                    onClick={() => setBackground(from, "")}
-                  >
-                    Только один цвет
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn-secondary text-xs"
-                    onClick={() => setBackground(from, "#1B5491")}
-                  >
-                    Добавить градиент
-                  </button>
-                )}
-              </div>
-              <p className="text-[11px] text-slate-500">
-                Один цвет: <code className="text-slate-700">#08192B</code>.
-                Градиент:{" "}
-                <code className="text-slate-700">#08192B #1B5491</code>
-              </p>
+              <input
+                className="field max-w-full font-mono text-sm"
+                value={hero.backgroundColor || ""}
+                onChange={(e) => patch({ backgroundColor: e.target.value })}
+                placeholder="#C5DBF5"
+              />
             </div>
           </DynamicField>
         </div>
         <div className="flex flex-col gap-3">
           <SectionImage
             className="min-h-[220px] flex-1"
-            label="3D Illustration / Graphic Image"
+            label="Hero Image"
             src={hero.image}
             onChange={(image) => patch({ image })}
           />
           <DynamicField label="Image URL">
             <input
               className="field"
-              value={hero.image}
+              value={hero.image || ""}
               onChange={(e) => patch({ image: e.target.value })}
-              placeholder="URL или drop / клик выше"
             />
           </DynamicField>
+        </div>
+      </div>
+
+      <div className="mt-6 space-y-3">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Боковые карточки
+        </h3>
+        <div className="grid gap-4 md:grid-cols-2">
+          {hero.sideCards.map((card, index) => (
+            <div
+              key={card.id}
+              className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200"
+            >
+              <p className="text-[10px] font-semibold uppercase text-slate-400">
+                Card {index + 1}
+              </p>
+              <LocalizedInput
+                label="Title"
+                value={card.title}
+                onChange={(title) => updateSideCard(card.id, { title })}
+              />
+              <LocalizedInput
+                label="Subtitle"
+                multiline
+                value={card.subtitle || emptyL()}
+                onChange={(subtitle) => updateSideCard(card.id, { subtitle })}
+              />
+              <LocalizedInput
+                label="Button"
+                value={card.buttonText || emptyL()}
+                onChange={(buttonText) =>
+                  updateSideCard(card.id, { buttonText })
+                }
+              />
+              <LocalizedInput
+                label="Badge"
+                value={card.badge || emptyL()}
+                onChange={(badge) => updateSideCard(card.id, { badge })}
+              />
+              <DynamicField label="Button URL">
+                <input
+                  className="field text-sm"
+                  value={card.buttonHref || ""}
+                  onChange={(e) =>
+                    updateSideCard(card.id, { buttonHref: e.target.value })
+                  }
+                />
+              </DynamicField>
+              <SectionImage
+                className="h-28"
+                label="Card image"
+                src={card.image}
+                onChange={(image) => updateSideCard(card.id, { image })}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </SectionFrame>

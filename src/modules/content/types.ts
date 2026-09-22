@@ -27,160 +27,375 @@ export const localizedStringSchema = z.preprocess((v) => {
 
 export type LocalizedString = z.infer<typeof localizedStringObjectSchema>;
 
+/** Plain string with optional LocalizedString → RU fallback (header/footer). */
+export const plainLabelSchema = z.preprocess((v) => {
+  if (typeof v === "string") return v === "[object Object]" ? "" : v;
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o.ru === "string" && o.ru !== "[object Object]") return o.ru;
+    if (typeof o.uz === "string") return o.uz;
+    if (typeof o.en === "string") return o.en;
+  }
+  return "";
+}, z.string());
+
 export const navItemSchema = z.object({
   id: z.string(),
-  label: localizedStringSchema,
-  href: z.string().optional(),
+  label: plainLabelSchema,
+  href: z.string().default("#"),
 });
 
-export const cardSchema = z.object({
+export const headerChipSchema = z.object({
+  id: z.string(),
+  label: plainLabelSchema,
+});
+
+export const heroSideCardSchema = z.object({
   id: z.string(),
   title: localizedStringSchema,
-  subtitle: localizedStringSchema,
-  image: z.string(),
-  href: z.string().optional().default(""),
+  subtitle: localizedStringSchema.optional(),
+  buttonText: localizedStringSchema.optional(),
+  buttonHref: z.string().optional().default(""),
+  badge: localizedStringSchema.optional(),
+  linkText: localizedStringSchema.optional(),
+  linkHref: z.string().optional().default(""),
+  image: z.string().optional().default(""),
+  backgroundColor: z.string().optional().default(""),
 });
 
-export const tabSchema = z.object({
+export const productItemSchema = z.object({
   id: z.string(),
   label: localizedStringSchema,
-  cards: z.array(cardSchema),
+  icon: z.string().default(""),
+  href: z.string().optional().default(""),
+  featured: z.boolean().optional().default(false),
 });
 
-export const slideSchema = z.object({
+export const depositCategorySchema = z.enum(["sum", "fx", "online"]);
+
+export const depositTabSchema = z.object({
+  id: z.string(),
+  label: localizedStringSchema,
+  filter: z.enum(["all", "sum", "fx", "online"]),
+});
+
+export const depositGroupSchema = z.object({
+  id: z.string(),
+  category: depositCategorySchema,
+  title: localizedStringSchema,
+  badge: localizedStringSchema,
+});
+
+export const depositHighlightSchema = z.object({
+  id: z.string(),
+  icon: z.string().default(""),
+  value: localizedStringSchema,
+  label: localizedStringSchema,
+});
+
+export const depositBenefitSchema = z.object({
   id: z.string(),
   title: localizedStringSchema,
   description: localizedStringSchema,
-  image: z.string(),
+  extra: localizedStringSchema.optional(),
+  extraHref: z.string().optional().default(""),
+  image: z.string().optional().default(""),
+  variant: z.enum(["blue", "white"]).default("white"),
+});
+
+export const depositStepItemSchema = z.object({
+  id: z.string(),
+  number: z.string().default(""),
+  title: localizedStringSchema,
+  description: localizedStringSchema,
+  linkText: localizedStringSchema,
   href: z.string().optional().default(""),
 });
 
-export const stepSchema = z.object({
+export const depositCalculatorTermSchema = z.object({
   id: z.string(),
-  number: z.number(),
-  text: localizedStringSchema,
+  months: z.coerce.number(),
+  rate: z.coerce.number(),
 });
 
-export const currencyRowSchema = z.object({
+export const depositConditionSchema = z.object({
+  id: z.string(),
+  label: localizedStringSchema,
+  value: localizedStringSchema,
+  hint: localizedStringSchema.optional(),
+});
+
+export const depositDocumentSchema = z.object({
+  id: z.string(),
+  title: localizedStringSchema,
+  date: localizedStringSchema,
+  href: z.string().optional().default(""),
+});
+
+export const depositDocumentLinkSchema = z.object({
+  id: z.string(),
+  label: localizedStringSchema,
+  href: z.string().default("#"),
+});
+
+export const depositOfficeSchema = z.object({
+  id: z.string(),
+  name: localizedStringSchema,
+  address: localizedStringSchema,
+  hours: localizedStringSchema,
+});
+
+export const depositFaqSchema = z.object({
+  id: z.string(),
+  question: localizedStringSchema,
+  answer: localizedStringSchema,
+});
+
+export const depositDetailsSchema = z.object({
+  heroTitle: localizedStringSchema,
+  heroSubtitle: localizedStringSchema,
+  heroBullets: z.array(localizedStringSchema).default([]),
+  heroPrimaryCta: localizedStringSchema,
+  heroPrimaryHref: z.string().optional().default(""),
+  heroSecondaryCta: localizedStringSchema,
+  heroSecondaryHref: z.string().optional().default(""),
+  heroImage: z.string().default(""),
+  highlights: z.array(depositHighlightSchema).default([]),
+  benefits: z.preprocess(
+    (v) => (Array.isArray(v) ? v.slice(0, 5) : v),
+    z.array(depositBenefitSchema).max(5).default([])
+  ),
+  stepsTitle: localizedStringSchema,
+  steps: z.array(depositStepItemSchema).default([]),
+  calculatorTitle: localizedStringSchema,
+  calculatorRate: z.coerce.number().default(0),
+  calculatorRateCaption: localizedStringSchema,
+  calculatorImage: z.string().default(""),
+  calculatorTerms: z.array(depositCalculatorTermSchema).default([]),
+  calculatorMin: z.coerce.number().default(0),
+  calculatorMax: z.coerce.number().default(0),
+  calculatorDefault: z.coerce.number().default(0),
+  calculatorCurrency: z.enum(["UZS", "USD"]).default("UZS"),
+  conditionsTitle: localizedStringSchema,
+  conditions: z.array(depositConditionSchema).default([]),
+  documentsTitle: localizedStringSchema,
+  documents: z.array(depositDocumentSchema).default([]),
+  documentLinks: z.array(depositDocumentLinkSchema).default([]),
+  officesTitle: localizedStringSchema,
+  city: localizedStringSchema,
+  offices: z.array(depositOfficeSchema).default([]),
+  atms: z.array(depositOfficeSchema).default([]),
+  mapEmbedUrl: z.string().default(""),
+  faqTitle: localizedStringSchema,
+  faq: z.array(depositFaqSchema).default([]),
+  faqMoreText: localizedStringSchema,
+});
+
+export const depositProductSchema = z.object({
+  id: z.string(),
+  category: depositCategorySchema,
+  title: localizedStringSchema,
+  description: localizedStringSchema,
+  rate: localizedStringSchema,
+  rateLabel: localizedStringSchema,
+  amount: localizedStringSchema,
+  amountLabel: localizedStringSchema,
+  term: localizedStringSchema,
+  termLabel: localizedStringSchema,
+  primaryCta: localizedStringSchema,
+  primaryHref: z.string().optional().default(""),
+  secondaryCta: localizedStringSchema,
+  secondaryHref: z.string().optional().default(""),
+  image: z.string().default(""),
+  details: depositDetailsSchema.optional(),
+});
+
+export const depositsSchema = z.object({
+  title: localizedStringSchema,
+  tabs: z.array(depositTabSchema).default([]),
+  groups: z.array(depositGroupSchema).default([]),
+  products: z.array(depositProductSchema).default([]),
+});
+
+export const currencyRateSchema = z.object({
   id: z.string(),
   code: z.string(),
   name: localizedStringSchema,
-  sell: z.string(),
-  buy: z.string(),
-  flag: z.string(),
+  rate: z.coerce.number(),
+  flag: z.string().default(""),
 });
 
-export const serviceCardSchema = z.object({
+export const offerSlideSchema = z.object({
+  id: z.string(),
+  tag: localizedStringSchema,
+  title: localizedStringSchema,
+  image: z.string().default(""),
+  ctaText: localizedStringSchema,
+  href: z.string().optional().default(""),
+  backgroundColor: z.string().optional().default(""),
+});
+
+export const newsItemSchema = z.object({
   id: z.string(),
   title: localizedStringSchema,
-  description: localizedStringSchema,
-  icon: z.string(),
+  category: localizedStringSchema,
+  date: z.string().default(""),
   href: z.string().optional().default(""),
 });
 
-export const featureSchema = z.object({
-  id: z.string(),
+export const newsPromoSchema = z.object({
   title: localizedStringSchema,
-  description: localizedStringSchema,
+  subtitle: localizedStringSchema,
+  ctaText: localizedStringSchema,
+  href: z.string().optional().default(""),
+  image: z.string().optional().default(""),
 });
 
+export const calculatorTabSchema = z.object({
+  id: z.string(),
+  label: localizedStringSchema,
+});
+
+export const calculatorToggleSchema = z.object({
+  id: z.string(),
+  label: localizedStringSchema,
+  defaultOn: z.boolean().optional().default(false),
+});
+
+export const footerLinkSchema = z.object({
+  id: z.string(),
+  label: plainLabelSchema,
+  href: z.string().default("#"),
+});
+
+export const footerColumnSchema = z.object({
+  id: z.string(),
+  title: plainLabelSchema.optional(),
+  links: z.array(footerLinkSchema),
+});
+
+export const footerPhoneSchema = z.object({
+  id: z.string(),
+  number: z.string(),
+  note: plainLabelSchema,
+});
+
+export const footerSocialSchema = z.object({
+  id: z.string(),
+  label: plainLabelSchema,
+  href: z.string().default("#"),
+});
+
+export const footerQrSchema = z.object({
+  id: z.string(),
+  label: plainLabelSchema,
+  image: z.string().default(""),
+});
+
+/** Homepage SDUI payload (aligned with homepage/types/pageConfig.ts). */
 export const siteContentSchema = z.object({
   header: z.object({
-    logo: z.string(),
-    logoText: localizedStringSchema,
-    navItems: z.array(navItemSchema),
-    utilityLinks: z.array(navItemSchema),
-    loginButtonText: localizedStringSchema,
-    language: z.string(),
-    secondaryNav: z.array(navItemSchema),
-    menuButtonText: localizedStringSchema,
+    logo: z.string().optional().default(""),
+    logoText: plainLabelSchema.optional().default(""),
+    navItems: z.array(navItemSchema).default([]),
+    utilityLinks: z.array(navItemSchema).default([]),
+    loginButtonText: plainLabelSchema.optional().default(""),
+    menuButtonText: plainLabelSchema.optional().default(""),
+    chips: z.array(headerChipSchema).default([]),
   }),
   hero: z.object({
     title: localizedStringSchema,
-    highlightText: localizedStringSchema,
-    backgroundColor: z.string(),
-    image: z.string(),
+    subtitle: localizedStringSchema,
     buttonText: localizedStringSchema,
-    buttonHref: z.string().optional(),
+    buttonHref: z.string().optional().default(""),
+    image: z.string().optional().default(""),
+    backgroundColor: z.string().optional().default(""),
+    sideCards: z.array(heroSideCardSchema).default([]),
   }),
-  productTabs: z.object({
+  products: z.object({
     title: localizedStringSchema,
-    tabs: z.array(tabSchema),
+    items: z.array(productItemSchema).default([]),
   }),
-  promoCarousel: z.object({
-    title: localizedStringSchema,
-    slides: z.array(slideSchema),
+  deposits: depositsSchema.default({
+    title: { ru: "", uz: "", en: "" },
+    tabs: [],
+    groups: [],
+    products: [],
   }),
-  calculatorTabs: z.object({
+  currency: z.object({
     title: localizedStringSchema,
-    tabs: z.array(
-      z.object({ id: z.string(), label: localizedStringSchema })
-    ),
-  }),
-  depositSteps: z.object({
-    title: localizedStringSchema,
-    steps: z.array(stepSchema),
-  }),
-  depositCalculator: z.object({
-    offerBannerText: localizedStringSchema,
-    offerBannerButtonText: localizedStringSchema,
-    title: localizedStringSchema,
-    currencyLabel: localizedStringSchema,
-    currencyOptions: z.array(
-      z.object({ id: z.string(), label: localizedStringSchema })
-    ),
-    termLabel: localizedStringSchema,
+    haveLabel: localizedStringSchema,
+    wantLabel: localizedStringSchema,
     amountLabel: localizedStringSchema,
-    replenishableLabel: localizedStringSchema,
-    rateBoxColor: z.string(),
-    rateLabel: localizedStringSchema,
-    yieldLabel: localizedStringSchema,
-    endAmountLabel: localizedStringSchema,
-    legalText: localizedStringSchema,
+    currencyLabel: localizedStringSchema,
+    seeAllText: localizedStringSchema,
+    seeAllHref: z.string().optional().default(""),
+    defaultFrom: z.string().default("USD"),
+    defaultTo: z.string().default("UZS"),
+    rates: z.array(currencyRateSchema).default([]),
+  }),
+  offers: z.object({
+    title: localizedStringSchema,
+    slides: z.array(offerSlideSchema).default([]),
+  }),
+  news: z.object({
+    title: localizedStringSchema,
+    items: z.array(newsItemSchema).default([]),
+    promo: newsPromoSchema,
+  }),
+  calculator: z.object({
+    tabs: z.array(calculatorTabSchema).default([]),
     resultLabel: localizedStringSchema,
     resultNote: localizedStringSchema,
+    amountLabel: localizedStringSchema,
+    termLabel: localizedStringSchema,
+    amountMin: z.coerce.number(),
+    amountMax: z.coerce.number(),
+    amountDefault: z.coerce.number(),
+    termMinMonths: z.coerce.number(),
+    termMaxMonths: z.coerce.number(),
+    termDefaultMonths: z.coerce.number(),
+    toggles: z.array(calculatorToggleSchema).default([]),
+    primaryCta: localizedStringSchema,
+    secondaryCta: localizedStringSchema,
+    disclaimer: localizedStringSchema,
+    backgroundImage: z.string().optional().default(""),
+  }),
+  trastpay: z.object({
+    title: localizedStringSchema,
+    paragraphs: z.array(localizedStringSchema).default([]),
     ctaText: localizedStringSchema,
+    ctaHref: z.string().optional().default(""),
+    image: z.string().optional().default(""),
   }),
-  services: z.object({
-    title: localizedStringSchema,
-    ratesTitle: localizedStringSchema,
-    ratesDropdownLabel: localizedStringSchema,
-    moreCurrenciesText: localizedStringSchema,
-    moreCurrenciesHref: z.string().optional().default(""),
-    ratesDisclaimer: localizedStringSchema,
-    ratesDisclaimerLinkText: localizedStringSchema,
-    ratesDisclaimerLinkHref: z.string().optional().default(""),
-    currencies: z.array(currencyRowSchema),
-    cards: z.array(serviceCardSchema),
-  }),
-  instantCard: z.object({
-    title: localizedStringSchema,
-    subtitle: localizedStringSchema,
-    image: z.string(),
-    features: z.array(featureSchema),
-  }),
-  mobileApp: z.object({
-    title: localizedStringSchema,
-    promoText: localizedStringSchema,
-    icon: z.string(),
-    backgroundColor: z.string(),
-    androidButtonText: localizedStringSchema,
-    iosButtonText: localizedStringSchema,
-    androidHref: z.string().optional(),
-    iosHref: z.string().optional(),
-    mockups: z.array(z.string()),
+  footer: z.object({
+    phones: z.array(footerPhoneSchema).default([]),
+    socialLabel: plainLabelSchema.default(""),
+    social: z.array(footerSocialSchema).default([]),
+    columns: z.array(footerColumnSchema).default([]),
+    mobileTitle: plainLabelSchema.default(""),
+    qr: z.array(footerQrSchema).default([]),
+    copyright: plainLabelSchema.default(""),
+    license: plainLabelSchema.default(""),
   }),
 });
 
 export type SiteContent = z.infer<typeof siteContentSchema>;
 export type NavItem = z.infer<typeof navItemSchema>;
-export type Card = z.infer<typeof cardSchema>;
-export type Tab = z.infer<typeof tabSchema>;
-export type Slide = z.infer<typeof slideSchema>;
-export type Step = z.infer<typeof stepSchema>;
-export type CurrencyRow = z.infer<typeof currencyRowSchema>;
-export type ServiceCard = z.infer<typeof serviceCardSchema>;
-export type Feature = z.infer<typeof featureSchema>;
+export type HeaderChip = z.infer<typeof headerChipSchema>;
+export type HeroSideCard = z.infer<typeof heroSideCardSchema>;
+export type ProductItem = z.infer<typeof productItemSchema>;
+export type DepositCategory = z.infer<typeof depositCategorySchema>;
+export type DepositTab = z.infer<typeof depositTabSchema>;
+export type DepositGroup = z.infer<typeof depositGroupSchema>;
+export type DepositProduct = z.infer<typeof depositProductSchema>;
+export type DepositDetails = z.infer<typeof depositDetailsSchema>;
+export type DepositsConfig = z.infer<typeof depositsSchema>;
+export type CurrencyRate = z.infer<typeof currencyRateSchema>;
+export type OfferSlide = z.infer<typeof offerSlideSchema>;
+export type NewsItem = z.infer<typeof newsItemSchema>;
+export type CalculatorTab = z.infer<typeof calculatorTabSchema>;
+export type CalculatorToggle = z.infer<typeof calculatorToggleSchema>;
 
 export type ContentKind = "draft" | "published";
 
@@ -189,35 +404,34 @@ export type UserRole = "super_admin" | "admin";
 export const SECTION_KEYS = [
   "header",
   "hero",
-  "productTabs",
-  "promoCarousel",
-  "calculatorTabs",
-  "depositSteps",
-  "depositCalculator",
-  "services",
-  "instantCard",
-  "mobileApp",
+  "products",
+  "deposits",
+  "currency",
+  "offers",
+  "news",
+  "calculator",
+  "trastpay",
+  "footer",
 ] as const;
 
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
-/** Editable in CMS — header and deposit calculator are locked */
 export const EDITABLE_SECTION_KEYS = [
   "hero",
-  "productTabs",
-  "promoCarousel",
-  "calculatorTabs",
-  "depositSteps",
-  "services",
-  "instantCard",
-  "mobileApp",
+  "products",
+  "deposits",
+  "currency",
+  "offers",
+  "news",
+  "calculator",
+  "trastpay",
+  "footer",
 ] as const satisfies readonly SectionKey[];
 
 export type EditableSectionKey = (typeof EDITABLE_SECTION_KEYS)[number];
 
 export const LOCKED_SECTION_KEYS = [
   "header",
-  "depositCalculator",
 ] as const satisfies readonly SectionKey[];
 
 /** Header is managed by the backend and is not editable in CMS. */

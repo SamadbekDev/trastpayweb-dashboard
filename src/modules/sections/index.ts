@@ -3,3 +3,4 @@ export { SectionsOverview } from "./SectionsOverview";
 export { SectionView } from "./SectionView";
 export { EmptySectionsSkeleton } from "./EmptySectionsSkeleton";
 export { LocalizedInput } from "./LocalizedInput";
+export { DepositDetailSection } from "./DepositDetailSection";

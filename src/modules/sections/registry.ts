@@ -1,15 +1,15 @@
 import type { ComponentType } from "react";
 import type { SectionKey } from "@/modules/content/types";
-import { CalculatorTabsSection } from "./CalculatorTabsSection";
-import { DepositCalculatorSection } from "./DepositCalculatorSection";
-import { DepositStepsSection } from "./DepositStepsSection";
+import { CalculatorSection } from "./CalculatorSection";
+import { CurrencySection } from "./CurrencySection";
+import { DepositsSection } from "./DepositsSection";
+import { FooterSection } from "./FooterSection";
 import { HeaderSection } from "./HeaderSection";
 import { HeroSection } from "./HeroSection";
-import { InstantCardSection } from "./InstantCardSection";
-import { MobileAppSection } from "./MobileAppSection";
-import { ProductTabsSection } from "./ProductTabsSection";
-import { PromoCarouselSection } from "./PromoCarouselSection";
-import { ServicesSection } from "./ServicesSection";
+import { NewsSection } from "./NewsSection";
+import { OffersSection } from "./OffersSection";
+import { ProductsSection } from "./ProductsSection";
+import { TrastpaySection } from "./TrastpaySection";
 
 export type SectionConfig = {
   key: SectionKey;
@@ -25,18 +25,14 @@ export type SectionConfig = {
 export const SECTION_REGISTRY: SectionConfig[] = [
   { key: "header", editable: false, Component: HeaderSection },
   { key: "hero", editable: true, Component: HeroSection },
-  { key: "productTabs", editable: true, Component: ProductTabsSection },
-  { key: "promoCarousel", editable: true, Component: PromoCarouselSection },
-  { key: "calculatorTabs", editable: true, Component: CalculatorTabsSection },
-  { key: "depositSteps", editable: true, Component: DepositStepsSection },
-  {
-    key: "depositCalculator",
-    editable: false,
-    Component: DepositCalculatorSection,
-  },
-  { key: "services", editable: true, Component: ServicesSection },
-  { key: "instantCard", editable: true, Component: InstantCardSection },
-  { key: "mobileApp", editable: true, Component: MobileAppSection },
+  { key: "products", editable: true, Component: ProductsSection },
+  { key: "deposits", editable: true, Component: DepositsSection },
+  { key: "currency", editable: true, Component: CurrencySection },
+  { key: "offers", editable: true, Component: OffersSection },
+  { key: "news", editable: true, Component: NewsSection },
+  { key: "calculator", editable: true, Component: CalculatorSection },
+  { key: "trastpay", editable: true, Component: TrastpaySection },
+  { key: "footer", editable: true, Component: FooterSection },
 ];
 
 export const EDITABLE_SECTIONS = SECTION_REGISTRY.filter((s) => s.editable);

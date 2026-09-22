@@ -1,4 +1,5 @@
 import { siteContentSchema, type LocalizedString, type SiteContent } from "./types";
+import { createDefaultDeposits } from "./defaultDeposits";
 
 export type ContentMeta = {
   updatedAt?: string;
@@ -17,28 +18,33 @@ export type DraftResponse = {
 
 const DEFAULT_CURRENCY_NAMES: Record<string, LocalizedString> = {
   USD: {
-    ru: "Доллар США (USD)",
-    uz: "AQSH dollari (USD)",
-    en: "US Dollar (USD)",
+    ru: "ДОЛЛАР · USD",
+    uz: "DOLLAR · USD",
+    en: "DOLLAR · USD",
   },
   EUR: {
-    ru: "Евро (EUR)",
-    uz: "Yevro (EUR)",
-    en: "Euro (EUR)",
+    ru: "ЕВРО · EUR",
+    uz: "YEVRO · EUR",
+    en: "EURO · EUR",
+  },
+  RUB: {
+    ru: "РУБЛЬ · RUB",
+    uz: "RUBL · RUB",
+    en: "RUBLE · RUB",
   },
   CNY: {
-    ru: "Китайский юань (CNY)",
-    uz: "Xitoy yuani (CNY)",
-    en: "Chinese Yuan (CNY)",
+    ru: "ЮАНЬ · CNY",
+    uz: "YUAN · CNY",
+    en: "YUAN · CNY",
   },
 };
 
 function withDefaultCurrencyNames(content: SiteContent): SiteContent {
   return {
     ...content,
-    services: {
-      ...content.services,
-      currencies: content.services.currencies.map((row) => {
+    currency: {
+      ...content.currency,
+      rates: content.currency.rates.map((row) => {
         const hasName = Boolean(row.name.ru || row.name.uz || row.name.en);
         if (hasName) return row;
         const fallback = DEFAULT_CURRENCY_NAMES[row.code.toUpperCase()];
@@ -71,12 +77,23 @@ function readError(data: unknown, fallback: string): string {
 
 export function parseDraftResponse(data: unknown): DraftResponse {
   const payload = data as { content?: unknown; meta?: ContentMeta };
-  const parsed = siteContentSchema.safeParse(payload.content);
+  const raw = payload.content;
+  const parsed = siteContentSchema.safeParse(raw);
   if (!parsed.success) {
     throw new Error("Некорректный формат контента с сервера");
   }
+  const hadDeposits =
+    Boolean(raw) &&
+    typeof raw === "object" &&
+    raw !== null &&
+    "deposits" in raw &&
+    (raw as { deposits?: unknown }).deposits != null;
+  const content = withDefaultCurrencyNames(parsed.data);
+  if (!hadDeposits) {
+    content.deposits = createDefaultDeposits();
+  }
   return {
-    content: withDefaultCurrencyNames(parsed.data),
+    content,
     meta: payload.meta ?? {},
   };
 }

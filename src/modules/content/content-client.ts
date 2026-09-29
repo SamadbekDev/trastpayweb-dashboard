@@ -1,5 +1,6 @@
 import { siteContentSchema, type LocalizedString, type SiteContent } from "./types";
 import { createDefaultDeposits } from "./defaultDeposits";
+import { createDefaultCards } from "./defaultCards";
 
 export type ContentMeta = {
   updatedAt?: string;
@@ -88,9 +89,18 @@ export function parseDraftResponse(data: unknown): DraftResponse {
     raw !== null &&
     "deposits" in raw &&
     (raw as { deposits?: unknown }).deposits != null;
+  const hadCards = (() => {
+    if (!raw || typeof raw !== "object") return false;
+    const products = (raw as { cards?: { products?: unknown[] } }).cards
+      ?.products;
+    return Array.isArray(products) && products.length > 0;
+  })();
   const content = withDefaultCurrencyNames(parsed.data);
   if (!hadDeposits) {
     content.deposits = createDefaultDeposits();
+  }
+  if (!hadCards) {
+    content.cards = createDefaultCards();
   }
   return {
     content,

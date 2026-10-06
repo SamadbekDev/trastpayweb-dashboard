@@ -347,7 +347,7 @@ export function DepositDetailSection({ productId }: Props) {
                       extra: fromPlain(""),
                       extraHref: "",
                       image: "",
-                      variant: "white",
+                      variant: "white" as const,
                     },
                   ].slice(0, 5),
                 })

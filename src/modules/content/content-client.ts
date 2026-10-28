@@ -1,5 +1,9 @@
+import { redirectToLoginOnUnauthorized } from "@/modules/auth/unauthorized";
 import { siteContentSchema, type LocalizedString, type SiteContent } from "./types";
+import { createDefaultCards } from "./defaultCards";
+import { createDefaultCredits, type CreditsContent } from "./defaultCredits";
 import { createDefaultDeposits } from "./defaultDeposits";
+import { normalizeCredits } from "./normalizeCredits";
 
 export type ContentMeta = {
   updatedAt?: string;
@@ -92,6 +96,28 @@ export function parseDraftResponse(data: unknown): DraftResponse {
   if (!hadDeposits) {
     content.deposits = createDefaultDeposits();
   }
+  const hadCredits =
+    Boolean(raw) &&
+    typeof raw === "object" &&
+    raw !== null &&
+    "credits" in raw &&
+    Array.isArray((raw as { credits?: { products?: unknown[] } }).credits?.products) &&
+    ((raw as { credits?: { products?: unknown[] } }).credits?.products?.length || 0) > 0;
+  if (!hadCredits) {
+    content.credits = createDefaultCredits();
+  } else if (content.credits) {
+    content.credits = normalizeCredits(content.credits as CreditsContent);
+  }
+  const hadCards =
+    Boolean(raw) &&
+    typeof raw === "object" &&
+    raw !== null &&
+    "cards" in raw &&
+    Array.isArray((raw as { cards?: { products?: unknown[] } }).cards?.products) &&
+    ((raw as { cards?: { products?: unknown[] } }).cards?.products?.length || 0) > 0;
+  if (!hadCards) {
+    content.cards = createDefaultCards();
+  }
   return {
     content,
     meta: payload.meta ?? {},
@@ -117,6 +143,7 @@ async function requestDraft(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) {
+      await redirectToLoginOnUnauthorized();
       throw new Error("Требуется авторизация");
     }
     if (res.status === 503 || res.status >= 500) {

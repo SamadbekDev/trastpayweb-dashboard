@@ -1,5 +1,7 @@
 import type { SiteContent } from "./types";
 import { createDefaultDeposits } from "./defaultDeposits";
+import { createDefaultCards } from "./defaultCards";
+import { createDefaultCredits } from "./defaultCredits";
 import { emptyL } from "./localized";
 
 /** Empty wireframe-safe content when API is unavailable. */
@@ -28,6 +30,8 @@ export function createEmptyContent(): SiteContent {
       items: [],
     },
     deposits: createDefaultDeposits(),
+    credits: createDefaultCredits(),
+    cards: createDefaultCards(),
     currency: {
       title: emptyL(),
       haveLabel: emptyL(),

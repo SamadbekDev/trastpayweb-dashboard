@@ -1,3 +1,4 @@
+import { redirectToLoginOnUnauthorized } from "@/modules/auth/unauthorized";
 import type { AdminUser } from "./types";
 
 type ApiErrorBody = {
@@ -12,6 +13,13 @@ export function readApiError(data: ApiErrorBody, fallback: string): string {
     return data.message.filter(Boolean).join(", ");
   }
   return fallback;
+}
+
+async function ensureAuthorized(res: Response): Promise<void> {
+  if (res.status === 401) {
+    await redirectToLoginOnUnauthorized();
+    throw new Error("Требуется авторизация");
+  }
 }
 
 /** Min 8 chars, at least one letter and one digit. */
@@ -30,6 +38,7 @@ export function validatePassword(password: string): string | null {
 
 export async function listUsers(): Promise<AdminUser[]> {
   const res = await fetch("/api/users", { method: "GET", cache: "no-store" });
+  await ensureAuthorized(res);
   const data = (await res.json().catch(() => ({}))) as AdminUser[] | ApiErrorBody;
 
   if (!res.ok) {
@@ -54,6 +63,7 @@ export async function createUser(input: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
+  await ensureAuthorized(res);
   const data = (await res.json().catch(() => ({}))) as AdminUser | ApiErrorBody;
 
   if (!res.ok) {
@@ -73,6 +83,7 @@ export async function deleteUser(id: string): Promise<{ id: string }> {
   const res = await fetch(`/api/users/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await ensureAuthorized(res);
   const data = (await res.json().catch(() => ({}))) as
     | { id: string }
     | ApiErrorBody;

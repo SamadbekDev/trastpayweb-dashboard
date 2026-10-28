@@ -1,6 +1,7 @@
 export { ContentProvider, useContent, useContentState } from "./ContentProvider";
 export { createEmptyContent } from "./emptyContent";
 export { createEmptyDepositDetails, createDepositDetailsFromProduct } from "./emptyDepositDetails";
+export { createCardDetailsFromProduct } from "./emptyCardDetails";
 export {
   emptyL,
   fromPlain,

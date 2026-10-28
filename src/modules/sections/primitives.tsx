@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, type DragEvent, type ReactNode } from "react";
+import { redirectToLoginOnUnauthorized } from "@/modules/auth/unauthorized";
 
 type Props = {
   title: string;
@@ -59,6 +60,8 @@ type SectionImageProps = {
   src?: string;
   /** When set, box accepts click/drop upload and calls onChange with new URL */
   onChange?: (url: string) => void;
+  /** Preview fit — contain keeps icons/photos unstretched (default) */
+  fit?: "contain" | "cover";
 };
 
 export function SectionImage({
@@ -66,6 +69,7 @@ export function SectionImage({
   label,
   src,
   onChange,
+  fit = "contain",
 }: SectionImageProps) {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -84,6 +88,10 @@ export function SectionImage({
         const form = new FormData();
         form.append("file", file);
         const res = await fetch("/api/upload", { method: "POST", body: form });
+        if (res.status === 401) {
+          await redirectToLoginOnUnauthorized();
+          throw new Error("Требуется авторизация");
+        }
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Upload failed");
         onChange(data.url as string);
@@ -131,7 +139,9 @@ export function SectionImage({
           <img
             src={src}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full ${
+              fit === "cover" ? "object-cover" : "object-contain"
+            }`}
           />
         ) : (
           <>

@@ -67,9 +67,23 @@ export function DepositsSection() {
   }
 
   function updateProduct(id: string, next: Partial<DepositProduct>) {
-    const products = section.products.map((item) =>
-      item.id === id ? { ...item, ...next } : item
-    );
+    const products = section.products.map((item) => {
+      if (item.id !== id) return item;
+      const merged = { ...item, ...next };
+      // Keep detail hero in sync — published page prefers details.heroImage
+      if (typeof next.image === "string" && item.details) {
+        merged.details = {
+          ...item.details,
+          heroImage: next.image,
+          calculatorImage:
+            item.details.calculatorImage === item.image ||
+            !item.details.calculatorImage
+              ? next.image
+              : item.details.calculatorImage,
+        };
+      }
+      return merged;
+    });
     const category = next.category;
     patch({
       products,
@@ -195,7 +209,7 @@ export function DepositsSection() {
               Вклад {index + 1}
             </p>
             <SectionImage
-              className="h-28"
+              className="h-28 w-40"
               label={`Image ${index + 1}`}
               src={item.image}
               onChange={(image) => updateProduct(item.id, { image })}

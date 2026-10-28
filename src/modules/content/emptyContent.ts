@@ -1,4 +1,5 @@
 import type { SiteContent } from "./types";
+import { createDefaultCredits } from "./defaultCredits";
 import { emptyL } from "./localized";
 
 /** Empty wireframe-safe content when API is unavailable. */
@@ -32,6 +33,7 @@ export function createEmptyContent(): SiteContent {
       groups: [],
       products: [],
     },
+    credits: createDefaultCredits(),
     cards: {
       title: emptyL(),
       tabs: [],

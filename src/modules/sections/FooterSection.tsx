@@ -1,8 +1,9 @@
 "use client";
 
+import { QRCodeSVG } from "qrcode.react";
 import { useContent } from "@/modules/content";
 import { createItemId } from "./createItemId";
-import { DynamicField, SectionImage, SectionFrame } from "./primitives";
+import { DynamicField, SectionFrame } from "./primitives";
 
 export function FooterSection() {
   const { content, setContent } = useContent();
@@ -321,49 +322,62 @@ export function FooterSection() {
 
       <h3 className="mb-2 text-xs font-semibold uppercase text-slate-500">QR</h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        {footer.qr.map((item) => (
-          <div
-            key={item.id}
-            className="flex flex-col gap-2 rounded-lg bg-white p-3 ring-1 ring-slate-200"
-          >
-            <SectionImage
-              className="h-24"
-              label="QR"
-              src={item.image}
-              onChange={(image) =>
-                patch({
-                  qr: footer.qr.map((q) =>
-                    q.id === item.id ? { ...q, image } : q
-                  ),
-                })
-              }
-            />
-            <DynamicField label="Label">
-              <input
-                className="field text-sm"
-                value={item.label}
-                onChange={(e) =>
+        {footer.qr.map((item) => {
+          const url = item.url.trim();
+          return (
+            <div
+              key={item.id}
+              className="flex flex-col gap-2 rounded-lg bg-white p-3 ring-1 ring-slate-200"
+            >
+              <div className="flex h-40 items-center justify-center rounded-md bg-slate-50 ring-1 ring-slate-200">
+                {url ? (
+                  <QRCodeSVG value={url} size={140} level="M" includeMargin />
+                ) : (
+                  <span className="text-xs text-slate-400">Вставьте ссылку</span>
+                )}
+              </div>
+              <DynamicField label="Ссылка">
+                <input
+                  className="field text-sm"
+                  type="url"
+                  placeholder="https://"
+                  value={item.url}
+                  onChange={(e) =>
+                    patch({
+                      qr: footer.qr.map((q) =>
+                        q.id === item.id ? { ...q, url: e.target.value } : q
+                      ),
+                    })
+                  }
+                />
+              </DynamicField>
+              <DynamicField label="Label">
+                <input
+                  className="field text-sm"
+                  value={item.label}
+                  onChange={(e) =>
+                    patch({
+                      qr: footer.qr.map((q) =>
+                        q.id === item.id ? { ...q, label: e.target.value } : q
+                      ),
+                    })
+                  }
+                />
+              </DynamicField>
+              <button
+                type="button"
+                className="btn-danger"
+                onClick={() =>
                   patch({
-                    qr: footer.qr.map((q) =>
-                      q.id === item.id ? { ...q, label: e.target.value } : q
-                    ),
+                    qr: footer.qr.filter((q) => q.id !== item.id),
                   })
                 }
-              />
-            </DynamicField>
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={() =>
-                patch({
-                  qr: footer.qr.filter((q) => q.id !== item.id),
-                })
-              }
-            >
-              Удалить
-            </button>
-          </div>
-        ))}
+              >
+                Удалить
+              </button>
+            </div>
+          );
+        })}
       </div>
       <button
         type="button"
@@ -372,7 +386,7 @@ export function FooterSection() {
           patch({
             qr: [
               ...footer.qr,
-              { id: createItemId("qr"), label: "QR", image: "" },
+              { id: createItemId("qr"), label: "QR", url: "" },
             ],
           })
         }

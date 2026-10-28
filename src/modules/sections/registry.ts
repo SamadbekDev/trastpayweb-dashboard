@@ -3,6 +3,7 @@ import type { SectionKey } from "@/modules/content/types";
 import { CalculatorSection } from "./CalculatorSection";
 import { CardsSection } from "./CardsSection";
 import { CurrencySection } from "./CurrencySection";
+import { CreditsSection } from "./CreditsSection";
 import { DepositsSection } from "./DepositsSection";
 import { FooterSection } from "./FooterSection";
 import { HeaderSection } from "./HeaderSection";
@@ -28,6 +29,7 @@ export const SECTION_REGISTRY: SectionConfig[] = [
   { key: "hero", editable: true, Component: HeroSection },
   { key: "products", editable: true, Component: ProductsSection },
   { key: "deposits", editable: true, Component: DepositsSection },
+  { key: "credits", editable: true, Component: CreditsSection },
   { key: "cards", editable: true, Component: CardsSection },
   { key: "currency", editable: true, Component: CurrencySection },
   { key: "offers", editable: true, Component: OffersSection },

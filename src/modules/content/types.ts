@@ -118,11 +118,27 @@ export const depositCalculatorTermSchema = z.object({
   rate: z.coerce.number(),
 });
 
+export const depositCalculatorChannelSchema = z.object({
+  id: z.enum(["online", "office"]),
+  label: localizedStringSchema,
+});
+
 export const depositConditionSchema = z.object({
   id: z.string(),
   label: localizedStringSchema,
   value: localizedStringSchema,
   hint: localizedStringSchema.optional(),
+});
+
+export const depositInfoTabSchema = z.object({
+  id: z.string(),
+  label: localizedStringSchema,
+});
+
+export const depositInfoTabContentSchema = z.object({
+  id: z.string(),
+  title: localizedStringSchema,
+  items: z.array(localizedStringSchema).default([]),
 });
 
 export const depositDocumentSchema = z.object({
@@ -160,26 +176,38 @@ export const depositDetailsSchema = z.object({
   heroSecondaryCta: localizedStringSchema,
   heroSecondaryHref: z.string().optional().default(""),
   heroImage: z.string().default(""),
+  highlightsTitle: localizedStringSchema.optional(),
   highlights: z.array(depositHighlightSchema).default([]),
   benefits: z.preprocess(
     (v) => (Array.isArray(v) ? v.slice(0, 5) : v),
     z.array(depositBenefitSchema).max(5).default([])
   ),
   stepsTitle: localizedStringSchema,
+  stepsSubtitle: localizedStringSchema.optional(),
+  stepsCta: localizedStringSchema.optional(),
+  stepsCtaHref: z.string().optional().default(""),
+  stepsBannerImage: z.string().optional().default(""),
   steps: z.array(depositStepItemSchema).default([]),
-  calculatorTitle: localizedStringSchema,
+  calculatorTitle: localizedStringSchema.optional(),
   calculatorRate: z.coerce.number().default(0),
-  calculatorRateCaption: localizedStringSchema,
+  calculatorRateCaption: localizedStringSchema.optional(),
   calculatorImage: z.string().default(""),
+  calculatorChannels: z.array(depositCalculatorChannelSchema).default([]),
   calculatorTerms: z.array(depositCalculatorTermSchema).default([]),
   calculatorMin: z.coerce.number().default(0),
   calculatorMax: z.coerce.number().default(0),
   calculatorDefault: z.coerce.number().default(0),
   calculatorCurrency: z.enum(["UZS", "USD"]).default("UZS"),
-  conditionsTitle: localizedStringSchema,
+  infoTitle: localizedStringSchema.optional(),
+  infoImage: z.string().optional().default(""),
+  infoTabs: z.array(depositInfoTabSchema).default([]),
+  infoTabContent: z.array(depositInfoTabContentSchema).default([]),
+  /** @deprecated kept for old drafts — not shown on site */
+  conditionsTitle: localizedStringSchema.optional(),
   conditions: z.array(depositConditionSchema).default([]),
   documentsTitle: localizedStringSchema,
   documents: z.array(depositDocumentSchema).default([]),
+  /** @deprecated not rendered on site */
   documentLinks: z.array(depositDocumentLinkSchema).default([]),
   officesTitle: localizedStringSchema,
   city: localizedStringSchema,
@@ -248,6 +276,7 @@ export const cardProductSchema = z.object({
   secondaryCta: localizedStringSchema,
   secondaryHref: z.string().optional().default(""),
   image: z.string().default(""),
+  details: z.any().optional(),
 });
 
 export const cardsSchema = z.object({
@@ -326,11 +355,23 @@ export const footerSocialSchema = z.object({
   href: z.string().default("#"),
 });
 
-export const footerQrSchema = z.object({
-  id: z.string(),
-  label: plainLabelSchema,
-  image: z.string().default(""),
-});
+export const footerQrSchema = z.preprocess(
+  (v) => {
+    if (!v || typeof v !== "object") return v;
+    const o = v as Record<string, unknown>;
+    // Legacy drafts used uploaded `image`; drop it and require editors to set `url`.
+    return {
+      id: o.id,
+      label: o.label,
+      url: typeof o.url === "string" ? o.url : "",
+    };
+  },
+  z.object({
+    id: z.string(),
+    label: plainLabelSchema,
+    url: z.string().default(""),
+  })
+);
 
 /** Homepage SDUI payload (aligned with homepage/types/pageConfig.ts). */
 export const siteContentSchema = z.object({
@@ -414,6 +455,7 @@ export const siteContentSchema = z.object({
     ctaHref: z.string().optional().default(""),
     image: z.string().optional().default(""),
   }),
+  credits: z.any().optional(),
   footer: z.object({
     phones: z.array(footerPhoneSchema).default([]),
     socialLabel: plainLabelSchema.default(""),
@@ -448,6 +490,74 @@ export type NewsItem = z.infer<typeof newsItemSchema>;
 export type CalculatorTab = z.infer<typeof calculatorTabSchema>;
 export type CalculatorToggle = z.infer<typeof calculatorToggleSchema>;
 
+export interface CardOffice {
+  id: string;
+  name: LocalizedString;
+  address: LocalizedString;
+  hours: LocalizedString;
+}
+
+export interface CardHighlight {
+  id: string;
+  icon: string;
+  value: LocalizedString;
+  label: LocalizedString;
+}
+
+export interface CardStep {
+  id: string;
+  number: string;
+  title: LocalizedString;
+  description: LocalizedString;
+  linkText: LocalizedString;
+  href?: string;
+}
+
+export interface CardFaqItem {
+  id: string;
+  question: LocalizedString;
+  answer: LocalizedString;
+}
+
+export interface CardBreadcrumb {
+  label: LocalizedString;
+  href?: string;
+}
+
+export interface CardVirtualOnline {
+  title: LocalizedString;
+  subtitle: LocalizedString;
+  image: string;
+  stepsTitle: LocalizedString;
+  steps: CardStep[];
+  ctaText: LocalizedString;
+  ctaHref?: string;
+}
+
+export interface CardDetails {
+  breadcrumbs: CardBreadcrumb[];
+  heroTitle: LocalizedString;
+  heroSubtitle: LocalizedString;
+  heroBullets: LocalizedString[];
+  heroPrimaryCta: LocalizedString;
+  heroPrimaryHref: string;
+  heroImage: string;
+  highlights: CardHighlight[];
+  stepsTitle: LocalizedString;
+  steps: CardStep[];
+  suggestedTitle: LocalizedString;
+  suggested: CardProduct[];
+  virtualOnline: CardVirtualOnline;
+  faqTitle: LocalizedString;
+  faq: CardFaqItem[];
+  faqMoreText: LocalizedString;
+  officesTitle?: LocalizedString;
+  city?: LocalizedString;
+  offices?: CardOffice[];
+  atms?: CardOffice[];
+  mapEmbedUrl?: string;
+}
+
 export type ContentKind = "draft" | "published";
 
 export type UserRole = "super_admin" | "admin";
@@ -457,6 +567,7 @@ export const SECTION_KEYS = [
   "hero",
   "products",
   "deposits",
+  "credits",
   "cards",
   "currency",
   "offers",
@@ -472,6 +583,7 @@ export const EDITABLE_SECTION_KEYS = [
   "hero",
   "products",
   "deposits",
+  "credits",
   "cards",
   "currency",
   "offers",

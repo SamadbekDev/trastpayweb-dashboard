@@ -5,6 +5,7 @@ import {
   useContent,
   useDisplayL,
   fromPlain,
+  emptyL,
   createDepositDetailsFromProduct,
   type DepositDetails,
 } from "@/modules/content";
@@ -43,42 +44,51 @@ export function DepositDetailSection({ productId }: Props) {
       ...content,
       deposits: {
         ...section,
-        products: section.products.map((item) =>
-          item.id === productId ? { ...item, details: merged } : item
-        ),
+        products: section.products.map((item) => {
+          if (item.id !== productId) return item;
+          // Hero image is the product card image on the catalog too
+          const image =
+            typeof next.heroImage === "string" ? next.heroImage : item.image;
+          return { ...item, image, details: merged };
+        }),
       },
     });
   }
 
+  const infoTabs = details.infoTabs ?? [];
+  const infoTabContent = details.infoTabContent ?? [];
+  const calculatorChannels = details.calculatorChannels ?? [];
+
   return (
     <SectionFrame title={d(product.title) || "Страница вклада"}>
       <div className="space-y-4">
+        {/* 1. Hero */}
         <Block title={t("depositBlockHero")}>
           <LocalizedInput
-            label="Hero title"
+            label="Заголовок"
             className="field text-xl font-bold"
             value={details.heroTitle}
             onChange={(heroTitle) => patchDetails({ heroTitle })}
           />
           <LocalizedInput
-            label="Hero subtitle"
+            label="Подзаголовок"
             multiline
             value={details.heroSubtitle}
             onChange={(heroSubtitle) => patchDetails({ heroSubtitle })}
           />
           <SectionImage
             className="h-40"
-            label="Hero image"
+            label="Изображение"
             src={details.heroImage}
             onChange={(heroImage) => patchDetails({ heroImage })}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <LocalizedInput
-              label="Primary CTA"
+              label="Основная кнопка"
               value={details.heroPrimaryCta}
               onChange={(heroPrimaryCta) => patchDetails({ heroPrimaryCta })}
             />
-            <DynamicField label="Primary URL">
+            <DynamicField label="URL основной кнопки">
               <input
                 className="field"
                 value={details.heroPrimaryHref ?? ""}
@@ -88,13 +98,13 @@ export function DepositDetailSection({ productId }: Props) {
               />
             </DynamicField>
             <LocalizedInput
-              label="Secondary CTA"
+              label="Вторая кнопка"
               value={details.heroSecondaryCta}
               onChange={(heroSecondaryCta) =>
                 patchDetails({ heroSecondaryCta })
               }
             />
-            <DynamicField label="Secondary URL">
+            <DynamicField label="URL второй кнопки">
               <input
                 className="field"
                 value={details.heroSecondaryHref ?? ""}
@@ -112,7 +122,7 @@ export function DepositDetailSection({ productId }: Props) {
               <div key={index} className="flex items-end gap-2">
                 <div className="flex-1">
                   <LocalizedInput
-                    label={`Bullet ${index + 1}`}
+                    label={`Буллет ${index + 1}`}
                     value={bullet}
                     onChange={(next) =>
                       patchDetails({
@@ -152,13 +162,19 @@ export function DepositDetailSection({ productId }: Props) {
           </div>
         </Block>
 
+        {/* 2. Highlights */}
         <Block title={t("depositBlockHighlights")}>
+          <LocalizedInput
+            label="Заголовок секции"
+            value={details.highlightsTitle ?? emptyL()}
+            onChange={(highlightsTitle) => patchDetails({ highlightsTitle })}
+          />
           {details.highlights.map((item, index) => (
             <div
               key={item.id}
               className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-2"
             >
-              <DynamicField label="Icon">
+              <DynamicField label="Иконка">
                 <input
                   className="field text-sm"
                   value={item.icon}
@@ -172,7 +188,7 @@ export function DepositDetailSection({ productId }: Props) {
                 />
               </DynamicField>
               <LocalizedInput
-                label={`Value ${index + 1}`}
+                label={`Значение ${index + 1}`}
                 value={item.value}
                 onChange={(value) =>
                   patchDetails({
@@ -183,7 +199,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Label"
+                label="Подпись"
                 value={item.label}
                 onChange={(label) =>
                   patchDetails({
@@ -229,6 +245,7 @@ export function DepositDetailSection({ productId }: Props) {
           </button>
         </Block>
 
+        {/* 3. Benefits */}
         <Block title={t("depositBlockBenefits")}>
           {details.benefits.map((item, index) => (
             <div
@@ -236,7 +253,7 @@ export function DepositDetailSection({ productId }: Props) {
               className="space-y-2 rounded-lg bg-slate-50 p-3"
             >
               <LocalizedInput
-                label={`Title ${index + 1}`}
+                label={`Заголовок ${index + 1}`}
                 value={item.title}
                 onChange={(title) =>
                   patchDetails({
@@ -247,7 +264,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Description"
+                label="Описание"
                 multiline
                 value={item.description}
                 onChange={(description) =>
@@ -259,7 +276,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Extra"
+                label="Доп. текст"
                 value={item.extra ?? fromPlain("")}
                 onChange={(extra) =>
                   patchDetails({
@@ -270,7 +287,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <div className="grid gap-2 sm:grid-cols-2">
-                <DynamicField label="Extra URL">
+                <DynamicField label="URL доп. текста">
                   <input
                     className="field text-sm"
                     value={item.extraHref ?? ""}
@@ -285,7 +302,7 @@ export function DepositDetailSection({ productId }: Props) {
                     }
                   />
                 </DynamicField>
-                <DynamicField label="Variant">
+                <DynamicField label="Вариант">
                   <select
                     className="field text-sm"
                     value={item.variant}
@@ -308,8 +325,8 @@ export function DepositDetailSection({ productId }: Props) {
                 </DynamicField>
               </div>
               <SectionImage
-                className="h-28"
-                label="Image"
+                className="h-28 w-40"
+                label="Изображение"
                 src={item.image}
                 onChange={(image) =>
                   patchDetails({
@@ -362,11 +379,36 @@ export function DepositDetailSection({ productId }: Props) {
           )}
         </Block>
 
+        {/* 4. Steps */}
         <Block title={t("depositBlockSteps")}>
           <LocalizedInput
-            label="Steps title"
+            label="Заголовок"
             value={details.stepsTitle}
             onChange={(stepsTitle) => patchDetails({ stepsTitle })}
+          />
+          <LocalizedInput
+            label="Подзаголовок"
+            multiline
+            value={details.stepsSubtitle ?? emptyL()}
+            onChange={(stepsSubtitle) => patchDetails({ stepsSubtitle })}
+          />
+          <LocalizedInput
+            label="Текст кнопки"
+            value={details.stepsCta ?? emptyL()}
+            onChange={(stepsCta) => patchDetails({ stepsCta })}
+          />
+          <DynamicField label="URL кнопки">
+            <input
+              className="field"
+              value={details.stepsCtaHref ?? ""}
+              onChange={(e) => patchDetails({ stepsCtaHref: e.target.value })}
+            />
+          </DynamicField>
+          <SectionImage
+            className="h-36"
+            label="Баннер справа"
+            src={details.stepsBannerImage ?? ""}
+            onChange={(stepsBannerImage) => patchDetails({ stepsBannerImage })}
           />
           {details.steps.map((item, index) => (
             <div
@@ -374,7 +416,7 @@ export function DepositDetailSection({ productId }: Props) {
               className="space-y-2 rounded-lg bg-slate-50 p-3"
             >
               <div className="grid gap-2 sm:grid-cols-2">
-                <DynamicField label="Number">
+                <DynamicField label="Номер">
                   <input
                     className="field text-sm"
                     value={item.number}
@@ -390,7 +432,7 @@ export function DepositDetailSection({ productId }: Props) {
                   />
                 </DynamicField>
                 <LocalizedInput
-                  label={`Title ${index + 1}`}
+                  label={`Шаг ${index + 1}`}
                   value={item.title}
                   onChange={(title) =>
                     patchDetails({
@@ -402,7 +444,7 @@ export function DepositDetailSection({ productId }: Props) {
                 />
               </div>
               <LocalizedInput
-                label="Description"
+                label="Описание"
                 multiline
                 value={item.description}
                 onChange={(description) =>
@@ -414,7 +456,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Link text"
+                label="Текст ссылки"
                 value={item.linkText}
                 onChange={(linkText) =>
                   patchDetails({
@@ -424,7 +466,7 @@ export function DepositDetailSection({ productId }: Props) {
                   })
                 }
               />
-              <DynamicField label="URL">
+              <DynamicField label="URL ссылки">
                 <input
                   className="field text-sm"
                   value={item.href ?? ""}
@@ -473,32 +515,21 @@ export function DepositDetailSection({ productId }: Props) {
           </button>
         </Block>
 
+        {/* 5. Calculator */}
         <Block title={t("depositBlockCalculator")}>
-          <LocalizedInput
-            label="Title"
-            value={details.calculatorTitle}
-            onChange={(calculatorTitle) => patchDetails({ calculatorTitle })}
-          />
-          <LocalizedInput
-            label="Rate caption"
-            value={details.calculatorRateCaption}
-            onChange={(calculatorRateCaption) =>
-              patchDetails({ calculatorRateCaption })
-            }
-          />
           <SectionImage
             className="h-36"
-            label="Calculator image"
+            label="Фон (монеты)"
             src={details.calculatorImage}
             onChange={(calculatorImage) => patchDetails({ calculatorImage })}
           />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
-                ["calculatorRate", "Rate"],
-                ["calculatorMin", "Min"],
-                ["calculatorMax", "Max"],
-                ["calculatorDefault", "Default"],
+                ["calculatorRate", "Ставка %"],
+                ["calculatorMin", "Мин. сумма"],
+                ["calculatorMax", "Макс. сумма"],
+                ["calculatorDefault", "Сумма по умолчанию"],
               ] as const
             ).map(([key, label]) => (
               <DynamicField key={key} label={label}>
@@ -512,7 +543,7 @@ export function DepositDetailSection({ productId }: Props) {
                 />
               </DynamicField>
             ))}
-            <DynamicField label="Currency">
+            <DynamicField label="Валюта">
               <select
                 className="field"
                 value={details.calculatorCurrency}
@@ -527,38 +558,87 @@ export function DepositDetailSection({ productId }: Props) {
               </select>
             </DynamicField>
           </div>
+          <p className="text-[10px] font-semibold uppercase text-slate-400">
+            Каналы (табы)
+          </p>
+          {calculatorChannels.map((channel) => (
+            <div
+              key={channel.id}
+              className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-[120px_1fr]"
+            >
+              <DynamicField label="ID">
+                <input className="field text-sm" value={channel.id} disabled />
+              </DynamicField>
+              <LocalizedInput
+                label="Подпись"
+                value={channel.label}
+                onChange={(label) =>
+                  patchDetails({
+                    calculatorChannels: calculatorChannels.map((c) =>
+                      c.id === channel.id ? { ...c, label } : c
+                    ),
+                  })
+                }
+              />
+            </div>
+          ))}
+          {calculatorChannels.length === 0 ? (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                patchDetails({
+                  calculatorChannels: [
+                    {
+                      id: "online",
+                      label: fromPlain("Онлайн вклад"),
+                    },
+                    {
+                      id: "office",
+                      label: fromPlain("В отделении офиса"),
+                    },
+                  ],
+                })
+              }
+            >
+              {t("depositAddChannels")}
+            </button>
+          ) : null}
+          <p className="pt-2 text-[10px] font-semibold uppercase text-slate-400">
+            Сроки и ставки
+          </p>
           {details.calculatorTerms.map((term) => (
             <div
               key={term.id}
               className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_auto]"
             >
-              <DynamicField label="Months">
+              <DynamicField label="Месяцы">
                 <input
                   type="number"
                   className="field text-sm"
                   value={term.months}
                   onChange={(e) =>
                     patchDetails({
-                      calculatorTerms: details.calculatorTerms.map((t) =>
-                        t.id === term.id
-                          ? { ...t, months: Number(e.target.value) || 0 }
-                          : t
+                      calculatorTerms: details.calculatorTerms.map((row) =>
+                        row.id === term.id
+                          ? { ...row, months: Number(e.target.value) || 0 }
+                          : row
                       ),
                     })
                   }
                 />
               </DynamicField>
-              <DynamicField label="Rate">
+              <DynamicField label="Ставка %">
                 <input
                   type="number"
                   className="field text-sm"
                   value={term.rate}
                   onChange={(e) =>
                     patchDetails({
-                      calculatorTerms: details.calculatorTerms.map((t) =>
-                        t.id === term.id
-                          ? { ...t, rate: Number(e.target.value) || 0 }
-                          : t
+                      calculatorTerms: details.calculatorTerms.map((row) =>
+                        row.id === term.id
+                          ? { ...row, rate: Number(e.target.value) || 0 }
+                          : row
                       ),
                     })
                   }
@@ -570,7 +650,7 @@ export function DepositDetailSection({ productId }: Props) {
                 onClick={() =>
                   patchDetails({
                     calculatorTerms: details.calculatorTerms.filter(
-                      (t) => t.id !== term.id
+                      (row) => row.id !== term.id
                     ),
                   })
                 }
@@ -595,89 +675,189 @@ export function DepositDetailSection({ productId }: Props) {
           </button>
         </Block>
 
-        <Block title={t("depositBlockConditions")}>
+        {/* 6. Useful info */}
+        <Block title={t("depositBlockInfo")}>
           <LocalizedInput
-            label="Title"
-            value={details.conditionsTitle}
-            onChange={(conditionsTitle) => patchDetails({ conditionsTitle })}
+            label="Заголовок секции"
+            value={details.infoTitle ?? emptyL()}
+            onChange={(infoTitle) => patchDetails({ infoTitle })}
           />
-          {details.conditions.map((item, index) => (
-            <div
-              key={item.id}
-              className="space-y-2 rounded-lg bg-slate-50 p-3"
-            >
-              <LocalizedInput
-                label={`Label ${index + 1}`}
-                value={item.label}
-                onChange={(label) =>
-                  patchDetails({
-                    conditions: details.conditions.map((c) =>
-                      c.id === item.id ? { ...c, label } : c
-                    ),
-                  })
-                }
-              />
-              <LocalizedInput
-                label="Value"
-                value={item.value}
-                onChange={(value) =>
-                  patchDetails({
-                    conditions: details.conditions.map((c) =>
-                      c.id === item.id ? { ...c, value } : c
-                    ),
-                  })
-                }
-              />
-              <LocalizedInput
-                label="Hint"
-                value={item.hint ?? fromPlain("")}
-                onChange={(hint) =>
-                  patchDetails({
-                    conditions: details.conditions.map((c) =>
-                      c.id === item.id ? { ...c, hint } : c
-                    ),
-                  })
-                }
-              />
-              <button
-                type="button"
-                className="btn-danger"
-                onClick={() =>
-                  patchDetails({
-                    conditions: details.conditions.filter(
-                      (c) => c.id !== item.id
-                    ),
-                  })
-                }
+          <SectionImage
+            className="h-40"
+            label="Фото справа"
+            src={details.infoImage ?? ""}
+            onChange={(infoImage) => patchDetails({ infoImage })}
+          />
+          <p className="text-[10px] font-semibold uppercase text-slate-400">
+            Вкладки
+          </p>
+          {infoTabs.map((tab) => {
+            const contentBlock =
+              infoTabContent.find((item) => item.id === tab.id) || {
+                id: tab.id,
+                title: fromPlain(""),
+                items: [] as ReturnType<typeof fromPlain>[],
+              };
+            return (
+              <div
+                key={tab.id}
+                className="space-y-2 rounded-lg bg-slate-50 p-3"
               >
-                Удалить
-              </button>
-            </div>
-          ))}
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <DynamicField label="ID вкладки">
+                    <input className="field text-sm" value={tab.id} disabled />
+                  </DynamicField>
+                  <LocalizedInput
+                    label="Название вкладки"
+                    value={tab.label}
+                    onChange={(label) =>
+                      patchDetails({
+                        infoTabs: infoTabs.map((item) =>
+                          item.id === tab.id ? { ...item, label } : item
+                        ),
+                      })
+                    }
+                  />
+                </div>
+                <LocalizedInput
+                  label="Заголовок контента"
+                  value={contentBlock.title}
+                  onChange={(title) => {
+                    const exists = infoTabContent.some(
+                      (item) => item.id === tab.id
+                    );
+                    patchDetails({
+                      infoTabContent: exists
+                        ? infoTabContent.map((item) =>
+                            item.id === tab.id ? { ...item, title } : item
+                          )
+                        : [
+                            ...infoTabContent,
+                            { id: tab.id, title, items: [] },
+                          ],
+                    });
+                  }}
+                />
+                {contentBlock.items.map((line, index) => (
+                  <div key={`${tab.id}-${index}`} className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <LocalizedInput
+                        label={`Пункт ${index + 1}`}
+                        value={line}
+                        onChange={(next) =>
+                          patchDetails({
+                            infoTabContent: infoTabContent.map((item) =>
+                              item.id === tab.id
+                                ? {
+                                    ...item,
+                                    items: item.items.map((row, i) =>
+                                      i === index ? next : row
+                                    ),
+                                  }
+                                : item
+                            ),
+                          })
+                        }
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-danger"
+                      onClick={() =>
+                        patchDetails({
+                          infoTabContent: infoTabContent.map((item) =>
+                            item.id === tab.id
+                              ? {
+                                  ...item,
+                                  items: item.items.filter(
+                                    (_, i) => i !== index
+                                  ),
+                                }
+                              : item
+                          ),
+                        })
+                      }
+                    >
+                      Удалить
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    const exists = infoTabContent.some(
+                      (item) => item.id === tab.id
+                    );
+                    patchDetails({
+                      infoTabContent: exists
+                        ? infoTabContent.map((item) =>
+                            item.id === tab.id
+                              ? {
+                                  ...item,
+                                  items: [...item.items, fromPlain("")],
+                                }
+                              : item
+                          )
+                        : [
+                            ...infoTabContent,
+                            {
+                              id: tab.id,
+                              title: fromPlain(""),
+                              items: [fromPlain("")],
+                            },
+                          ],
+                    });
+                  }}
+                >
+                  {t("depositAddInfoItem")}
+                </button>
+                <button
+                  type="button"
+                  className="btn-danger"
+                  onClick={() =>
+                    patchDetails({
+                      infoTabs: infoTabs.filter((item) => item.id !== tab.id),
+                      infoTabContent: infoTabContent.filter(
+                        (item) => item.id !== tab.id
+                      ),
+                    })
+                  }
+                >
+                  Удалить вкладку
+                </button>
+              </div>
+            );
+          })}
           <button
             type="button"
             className="btn-secondary"
-            onClick={() =>
+            onClick={() => {
+              const id = createItemId("tab");
               patchDetails({
-                conditions: [
-                  ...details.conditions,
+                infoTabs: [
+                  ...infoTabs,
+                  { id, label: fromPlain("Новая вкладка") },
+                ],
+                infoTabContent: [
+                  ...infoTabContent,
                   {
-                    id: createItemId("cd"),
-                    label: fromPlain(""),
-                    value: fromPlain(""),
-                    hint: fromPlain(""),
+                    id,
+                    title: fromPlain(""),
+                    items: [fromPlain("")],
                   },
                 ],
-              })
-            }
+              });
+            }}
           >
-            {t("depositAddCondition")}
+            {t("depositAddInfoTab")}
           </button>
         </Block>
 
+        {/* 7. Documents */}
         <Block title={t("depositBlockDocuments")}>
           <LocalizedInput
-            label="Title"
+            label="Заголовок секции"
             value={details.documentsTitle}
             onChange={(documentsTitle) => patchDetails({ documentsTitle })}
           />
@@ -687,7 +867,7 @@ export function DepositDetailSection({ productId }: Props) {
               className="space-y-2 rounded-lg bg-slate-50 p-3"
             >
               <LocalizedInput
-                label={`Title ${index + 1}`}
+                label={`Документ ${index + 1}`}
                 value={item.title}
                 onChange={(title) =>
                   patchDetails({
@@ -698,7 +878,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Date"
+                label="Подпись (PDF · скачать)"
                 value={item.date}
                 onChange={(date) =>
                   patchDetails({
@@ -708,7 +888,7 @@ export function DepositDetailSection({ productId }: Props) {
                   })
                 }
               />
-              <DynamicField label="URL">
+              <DynamicField label="URL файла">
                 <input
                   className="field text-sm"
                   value={item.href ?? ""}
@@ -748,7 +928,7 @@ export function DepositDetailSection({ productId }: Props) {
                   {
                     id: createItemId("dc"),
                     title: fromPlain(""),
-                    date: fromPlain(""),
+                    date: fromPlain("PDF · скачать"),
                     href: "",
                   },
                 ],
@@ -757,83 +937,17 @@ export function DepositDetailSection({ productId }: Props) {
           >
             {t("depositAddDocument")}
           </button>
-          <p className="pt-2 text-[10px] font-semibold uppercase text-slate-400">
-            Ссылки на документы
-          </p>
-          {details.documentLinks.map((item, index) => (
-            <div
-              key={item.id}
-              className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_auto]"
-            >
-              <LocalizedInput
-                label={`Link ${index + 1}`}
-                value={item.label}
-                onChange={(label) =>
-                  patchDetails({
-                    documentLinks: details.documentLinks.map((link) =>
-                      link.id === item.id ? { ...link, label } : link
-                    ),
-                  })
-                }
-              />
-              <DynamicField label="URL">
-                <input
-                  className="field text-sm"
-                  value={item.href}
-                  onChange={(e) =>
-                    patchDetails({
-                      documentLinks: details.documentLinks.map((link) =>
-                        link.id === item.id
-                          ? { ...link, href: e.target.value }
-                          : link
-                      ),
-                    })
-                  }
-                />
-              </DynamicField>
-              <button
-                type="button"
-                className="btn-danger self-end"
-                onClick={() =>
-                  patchDetails({
-                    documentLinks: details.documentLinks.filter(
-                      (link) => link.id !== item.id
-                    ),
-                  })
-                }
-              >
-                Удалить
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() =>
-              patchDetails({
-                documentLinks: [
-                  ...details.documentLinks,
-                  {
-                    id: createItemId("dl"),
-                    label: fromPlain(""),
-                    href: "#",
-                  },
-                ],
-              })
-            }
-          >
-            {t("depositAddDocumentLink")}
-          </button>
         </Block>
 
+        {/* 8. Offices */}
         <Block title={t("depositBlockOffices")}>
           <LocalizedInput
-            label="Title"
+            label="Заголовок"
             value={details.officesTitle}
             onChange={(officesTitle) => patchDetails({ officesTitle })}
           />
           <LocalizedInput
-            label="City"
+            label="Город"
             value={details.city}
             onChange={(city) => patchDetails({ city })}
           />
@@ -853,7 +967,7 @@ export function DepositDetailSection({ productId }: Props) {
               className="space-y-2 rounded-lg bg-slate-50 p-3"
             >
               <LocalizedInput
-                label={`Name ${index + 1}`}
+                label={`Название ${index + 1}`}
                 value={item.name}
                 onChange={(name) =>
                   patchDetails({
@@ -864,7 +978,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Address"
+                label="Адрес"
                 value={item.address}
                 onChange={(address) =>
                   patchDetails({
@@ -875,7 +989,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Hours"
+                label="Часы работы"
                 value={item.hours}
                 onChange={(hours) =>
                   patchDetails({
@@ -928,7 +1042,7 @@ export function DepositDetailSection({ productId }: Props) {
               className="space-y-2 rounded-lg bg-slate-50 p-3"
             >
               <LocalizedInput
-                label={`ATM ${index + 1}`}
+                label={`Банкомат ${index + 1}`}
                 value={item.name}
                 onChange={(name) =>
                   patchDetails({
@@ -939,7 +1053,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Address"
+                label="Адрес"
                 value={item.address}
                 onChange={(address) =>
                   patchDetails({
@@ -950,7 +1064,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Hours"
+                label="Часы работы"
                 value={item.hours}
                 onChange={(hours) =>
                   patchDetails({
@@ -994,14 +1108,15 @@ export function DepositDetailSection({ productId }: Props) {
           </button>
         </Block>
 
+        {/* 9. FAQ */}
         <Block title={t("depositBlockFaq")}>
           <LocalizedInput
-            label="Title"
+            label="Заголовок"
             value={details.faqTitle}
             onChange={(faqTitle) => patchDetails({ faqTitle })}
           />
           <LocalizedInput
-            label="More text"
+            label="Кнопка «ещё»"
             value={details.faqMoreText}
             onChange={(faqMoreText) => patchDetails({ faqMoreText })}
           />
@@ -1011,7 +1126,7 @@ export function DepositDetailSection({ productId }: Props) {
               className="space-y-2 rounded-lg bg-slate-50 p-3"
             >
               <LocalizedInput
-                label={`Question ${index + 1}`}
+                label={`Вопрос ${index + 1}`}
                 value={item.question}
                 onChange={(question) =>
                   patchDetails({
@@ -1022,7 +1137,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Answer"
+                label="Ответ"
                 multiline
                 value={item.answer}
                 onChange={(answer) =>

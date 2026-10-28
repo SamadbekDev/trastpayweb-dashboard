@@ -1,10 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useContent, useDisplayL, fromPlain } from "@/modules/content";
-import type { CardCategory, CardProduct } from "@/modules/content";
+import type { CardCategory, CardProduct, LocalizedString } from "@/modules/content";
+import { createDefaultCards } from "@/modules/content/defaultCards";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionImage, SectionFrame } from "./primitives";
+
+type CardsSectionData = {
+  title: LocalizedString;
+  tabs: { id: string; label: LocalizedString; filter: "all" | CardCategory }[];
+  groups: { id: string; title: LocalizedString; badge: LocalizedString }[];
+  products: CardProduct[];
+};
 
 const CATEGORIES: { id: CardCategory; label: string }[] = [
   { id: "sum", label: "Суммовые" },
@@ -38,7 +47,7 @@ function createCard(id: string, groupId: string): CardProduct {
 export function CardsSection() {
   const { content, setContent } = useContent();
   const d = useDisplayL();
-  const section = content.cards;
+  const section = (content.cards ?? createDefaultCards()) as CardsSectionData;
 
   function patch(p: Partial<typeof section>) {
     setContent({ ...content, cards: { ...section, ...p } });
@@ -46,9 +55,14 @@ export function CardsSection() {
 
   function updateProduct(id: string, next: Partial<CardProduct>) {
     patch({
-      products: section.products.map((item) =>
-        item.id === id ? { ...item, ...next } : item
-      ),
+      products: section.products.map((item) => {
+        if (item.id !== id) return item;
+        const merged = { ...item, ...next };
+        if (typeof next.image === "string" && item.details) {
+          merged.details = { ...item.details, heroImage: next.image };
+        }
+        return merged;
+      }),
     });
   }
 
@@ -235,7 +249,7 @@ export function CardsSection() {
               Карта {index + 1}
             </p>
             <SectionImage
-              className="h-28"
+              className="h-28 w-40"
               label={`Image ${index + 1}`}
               src={item.image}
               onChange={(image) => updateProduct(item.id, { image })}
@@ -350,6 +364,12 @@ export function CardsSection() {
                 }
               />
             </DynamicField>
+            <Link
+              href={`/dashboard/cards/${item.id}`}
+              className="btn-secondary text-center text-xs"
+            >
+              Страница карты
+            </Link>
             <button
               type="button"
               className="btn-danger"

@@ -30,7 +30,7 @@ export function ProductsSection() {
             className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200"
           >
             <SectionImage
-              className="h-24"
+              className="h-24 w-24"
               label={`Icon ${index + 1}`}
               src={item.icon}
               onChange={(icon) =>

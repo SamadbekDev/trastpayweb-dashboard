@@ -245,6 +245,47 @@ export const depositsSchema = z.object({
   products: z.array(depositProductSchema).default([]),
 });
 
+export const cardCategorySchema = z.enum(["sum", "fx", "credit"]);
+
+export const cardTabSchema = z.object({
+  id: z.string(),
+  label: localizedStringSchema,
+  filter: z.enum(["all", "sum", "fx", "credit"]),
+});
+
+export const cardGroupSchema = z.object({
+  id: z.string(),
+  title: localizedStringSchema,
+  badge: localizedStringSchema,
+});
+
+export const cardProductSchema = z.object({
+  id: z.string(),
+  category: cardCategorySchema,
+  groupId: z.string(),
+  title: localizedStringSchema,
+  description: localizedStringSchema,
+  rate: localizedStringSchema,
+  rateLabel: localizedStringSchema,
+  amount: localizedStringSchema,
+  amountLabel: localizedStringSchema,
+  term: localizedStringSchema,
+  termLabel: localizedStringSchema,
+  primaryCta: localizedStringSchema,
+  primaryHref: z.string().optional().default(""),
+  secondaryCta: localizedStringSchema,
+  secondaryHref: z.string().optional().default(""),
+  image: z.string().default(""),
+  details: z.any().optional(),
+});
+
+export const cardsSchema = z.object({
+  title: localizedStringSchema,
+  tabs: z.array(cardTabSchema).default([]),
+  groups: z.array(cardGroupSchema).default([]),
+  products: z.array(cardProductSchema).default([]),
+});
+
 export const currencyRateSchema = z.object({
   id: z.string(),
   code: z.string(),
@@ -362,6 +403,12 @@ export const siteContentSchema = z.object({
     groups: [],
     products: [],
   }),
+  cards: cardsSchema.default({
+    title: { ru: "", uz: "", en: "" },
+    tabs: [],
+    groups: [],
+    products: [],
+  }),
   currency: z.object({
     title: localizedStringSchema,
     haveLabel: localizedStringSchema,
@@ -409,7 +456,6 @@ export const siteContentSchema = z.object({
     image: z.string().optional().default(""),
   }),
   credits: z.any().optional(),
-  cards: z.any().optional(),
   footer: z.object({
     phones: z.array(footerPhoneSchema).default([]),
     socialLabel: plainLabelSchema.default(""),
@@ -433,33 +479,16 @@ export type DepositGroup = z.infer<typeof depositGroupSchema>;
 export type DepositProduct = z.infer<typeof depositProductSchema>;
 export type DepositDetails = z.infer<typeof depositDetailsSchema>;
 export type DepositsConfig = z.infer<typeof depositsSchema>;
+export type CardCategory = z.infer<typeof cardCategorySchema>;
+export type CardTab = z.infer<typeof cardTabSchema>;
+export type CardGroup = z.infer<typeof cardGroupSchema>;
+export type CardProduct = z.infer<typeof cardProductSchema>;
+export type CardsConfig = z.infer<typeof cardsSchema>;
 export type CurrencyRate = z.infer<typeof currencyRateSchema>;
 export type OfferSlide = z.infer<typeof offerSlideSchema>;
 export type NewsItem = z.infer<typeof newsItemSchema>;
 export type CalculatorTab = z.infer<typeof calculatorTabSchema>;
 export type CalculatorToggle = z.infer<typeof calculatorToggleSchema>;
-
-export type CardCategory = "sum" | "fx" | "credit";
-
-export interface CardProduct {
-  id: string;
-  category: CardCategory;
-  groupId: string;
-  title: LocalizedString;
-  description: LocalizedString;
-  rate: LocalizedString;
-  rateLabel: LocalizedString;
-  amount: LocalizedString;
-  amountLabel: LocalizedString;
-  term: LocalizedString;
-  termLabel: LocalizedString;
-  primaryCta: LocalizedString;
-  primaryHref?: string;
-  secondaryCta: LocalizedString;
-  secondaryHref?: string;
-  image: string;
-  details?: CardDetails;
-}
 
 export interface CardOffice {
   id: string;

@@ -7,6 +7,7 @@ import {
   fromPlain,
   type CardDetails,
   type CardProduct,
+  type CardsConfig,
 } from "@/modules/content";
 import { createDefaultCards } from "@/modules/content/defaultCards";
 import { createCardDetailsFromProduct } from "@/modules/content/emptyCardDetails";
@@ -26,23 +27,20 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-type CardsContent = {
-  products: CardProduct[];
-};
-
 type Props = { productId: string };
 
 export function CardDetailSection({ productId }: Props) {
   const { content, setContent } = useContent();
   const { t } = useI18n();
   const d = useDisplayL();
-  const section = (content.cards ?? createDefaultCards()) as CardsContent;
+  const section = (content.cards ?? createDefaultCards()) as CardsConfig;
   const product = section.products.find((item) => item.id === productId);
 
   if (!product) return null;
 
-  const details =
-    product.details ?? createCardDetailsFromProduct(product, section.products);
+  const details: CardDetails =
+    (product.details as CardDetails | undefined) ??
+    createCardDetailsFromProduct(product, section.products);
 
   function patchDetails(next: Partial<CardDetails>) {
     const merged = { ...details, ...next };

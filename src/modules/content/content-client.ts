@@ -2,7 +2,6 @@ import { redirectToLoginOnUnauthorized } from "@/modules/auth/unauthorized";
 import { siteContentSchema, type LocalizedString, type SiteContent } from "./types";
 import { createDefaultCards } from "./defaultCards";
 import { createDefaultCredits, type CreditsContent } from "./defaultCredits";
-import { createDefaultDeposits } from "./defaultDeposits";
 import { normalizeCredits } from "./normalizeCredits";
 
 export type ContentMeta = {
@@ -86,16 +85,7 @@ export function parseDraftResponse(data: unknown): DraftResponse {
   if (!parsed.success) {
     throw new Error("Некорректный формат контента с сервера");
   }
-  const hadDeposits =
-    Boolean(raw) &&
-    typeof raw === "object" &&
-    raw !== null &&
-    "deposits" in raw &&
-    (raw as { deposits?: unknown }).deposits != null;
   const content = withDefaultCurrencyNames(parsed.data);
-  if (!hadDeposits) {
-    content.deposits = createDefaultDeposits();
-  }
   const hadCredits =
     Boolean(raw) &&
     typeof raw === "object" &&

@@ -1,8 +1,8 @@
 import type { ComponentType } from "react";
 import type { SectionKey } from "@/modules/content/types";
 import { CalculatorSection } from "./CalculatorSection";
-import { CurrencySection } from "./CurrencySection";
 import { CardsSection } from "./CardsSection";
+import { CurrencySection } from "./CurrencySection";
 import { CreditsSection } from "./CreditsSection";
 import { DepositsSection } from "./DepositsSection";
 import { FooterSection } from "./FooterSection";

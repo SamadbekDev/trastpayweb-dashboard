@@ -160,7 +160,7 @@ export function HeroSection() {
                 />
               </DynamicField>
               <SectionImage
-                className="h-28"
+                className="h-28 w-40"
                 label="Card image"
                 src={card.image}
                 onChange={(image) => updateSideCard(card.id, { image })}

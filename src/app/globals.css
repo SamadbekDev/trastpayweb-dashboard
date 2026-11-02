@@ -31,7 +31,16 @@ body {
     @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50 dark:border-red-900/30 dark:bg-slate-950 dark:text-red-300 dark:hover:bg-red-950/20;
   }
   .field {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-blue focus:ring-2 focus:ring-blue-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100;
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-blue focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100;
+  }
+
+  /* Keep native autofill / color-scheme from painting inputs black on light cards */
+  .field:-webkit-autofill,
+  .field:-webkit-autofill:hover,
+  .field:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0f172a;
+    box-shadow: 0 0 0 1000px #ffffff inset;
+    transition: background-color 99999s ease-out;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200;

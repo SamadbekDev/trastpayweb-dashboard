@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import type { UserRole } from "@/modules/content/types";
@@ -50,6 +50,18 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Login card is always light; keep html without `.dark` so `.field` stays white.
+  useEffect(() => {
+    const root = document.documentElement;
+    const hadDark = root.classList.contains("dark");
+    root.classList.remove("dark");
+    root.style.colorScheme = "light";
+    return () => {
+      root.style.colorScheme = "";
+      if (hadDark) root.classList.add("dark");
+    };
+  }, []);
 
   async function createSession(user: LoginResponse["user"], accessToken: string) {
     if (user.mustChangePassword === true) {
@@ -202,10 +214,10 @@ export default function LoginPage() {
         {step === "credentials" ? (
           <form onSubmit={(e) => void onCredentialsSubmit(e)} className="space-y-4">
             <div>
-              <label className="label">Email</label>
+              <label className="label text-slate-700 dark:text-slate-700">Email</label>
               <input
                 type="email"
-                className="field"
+                className="field !border-slate-200 !bg-white !text-slate-900 dark:!border-slate-200 dark:!bg-white dark:!text-slate-900"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -213,11 +225,11 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <label className="label">Пароль</label>
+              <label className="label text-slate-700 dark:text-slate-700">Пароль</label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
-                  className="field pr-11"
+                  className="field pr-11 !border-slate-200 !bg-white !text-slate-900 dark:!border-slate-200 dark:!bg-white dark:!text-slate-900"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -248,17 +260,17 @@ export default function LoginPage() {
               <label className="label">Email</label>
               <input
                 type="email"
-                className="field bg-slate-50"
+                className="field !border-slate-200 !bg-slate-50 !text-slate-900 dark:!border-slate-200 dark:!bg-slate-50 dark:!text-slate-900"
                 value={pendingUser?.email ?? email}
                 disabled
                 readOnly
               />
             </div>
             <div>
-              <label className="label">Новый пароль</label>
+              <label className="label text-slate-700 dark:text-slate-700">Новый пароль</label>
               <input
                 type="password"
-                className="field"
+                className="field !border-slate-200 !bg-white !text-slate-900 dark:!border-slate-200 dark:!bg-white dark:!text-slate-900"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
@@ -267,10 +279,10 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <label className="label">Подтвердите пароль</label>
+              <label className="label text-slate-700 dark:text-slate-700">Подтвердите пароль</label>
               <input
                 type="password"
-                className="field"
+                className="field !border-slate-200 !bg-white !text-slate-900 dark:!border-slate-200 dark:!bg-white dark:!text-slate-900"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required

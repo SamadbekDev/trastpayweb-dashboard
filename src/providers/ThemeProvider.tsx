@@ -30,10 +30,9 @@ function applyTheme(next: Theme) {
 function readStoredTheme(): Theme {
   try {
     const saved = window.localStorage.getItem("theme") as Theme | null;
+    // Only an explicit user choice flips the theme. Do not follow OS dark mode —
+    // the login page and most CMS shells are light, and system dark made inputs black.
     if (saved === "light" || saved === "dark") return saved;
-    if (window.matchMedia?.("(prefers-color-scheme: dark)")?.matches) {
-      return "dark";
-    }
   } catch {
     // ignore
   }

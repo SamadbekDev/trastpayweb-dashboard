@@ -50,6 +50,7 @@ export function createEmptyDepositDetails(): DepositDetails {
     calculatorMax: 0,
     calculatorDefault: 0,
     calculatorCurrency: "UZS",
+    suggested: [],
     infoTitle: t(
       "Полезная информация",
       "Foydali ma’lumot",

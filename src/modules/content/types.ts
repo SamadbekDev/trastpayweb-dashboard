@@ -123,6 +123,19 @@ export const depositCalculatorChannelSchema = z.object({
   label: localizedStringSchema,
 });
 
+/** Suggested product cards in calculator («Вам также подойдёт»). */
+export const calculatorSuggestedCardSchema = z.object({
+  id: z.string(),
+  title: localizedStringSchema,
+  rate: localizedStringSchema,
+  amount: localizedStringSchema,
+  term: localizedStringSchema,
+  badge: localizedStringSchema.optional(),
+  badgeColor: z.string().optional().default(""),
+  href: z.string().default("#"),
+  image: z.string().optional().default(""),
+});
+
 export const depositConditionSchema = z.object({
   id: z.string(),
   label: localizedStringSchema,
@@ -198,6 +211,7 @@ export const depositDetailsSchema = z.object({
   calculatorMax: z.coerce.number().default(0),
   calculatorDefault: z.coerce.number().default(0),
   calculatorCurrency: z.enum(["UZS", "USD"]).default("UZS"),
+  suggested: z.array(calculatorSuggestedCardSchema).default([]),
   infoTitle: localizedStringSchema.optional(),
   infoImage: z.string().optional().default(""),
   infoTabs: z.array(depositInfoTabSchema).default([]),
@@ -447,6 +461,7 @@ export const siteContentSchema = z.object({
     secondaryCta: localizedStringSchema,
     disclaimer: localizedStringSchema,
     backgroundImage: z.string().optional().default(""),
+    suggested: z.array(calculatorSuggestedCardSchema).default([]),
   }),
   trastpay: z.object({
     title: localizedStringSchema,
@@ -490,6 +505,9 @@ export type OfferSlide = z.infer<typeof offerSlideSchema>;
 export type NewsItem = z.infer<typeof newsItemSchema>;
 export type CalculatorTab = z.infer<typeof calculatorTabSchema>;
 export type CalculatorToggle = z.infer<typeof calculatorToggleSchema>;
+export type CalculatorSuggestedCard = z.infer<
+  typeof calculatorSuggestedCardSchema
+>;
 
 export interface CardOffice {
   id: string;

@@ -86,6 +86,7 @@ export function createEmptyContent(): SiteContent {
       secondaryCta: emptyL(),
       disclaimer: emptyL(),
       backgroundImage: "",
+      suggested: [],
     },
     trastpay: {
       title: emptyL(),

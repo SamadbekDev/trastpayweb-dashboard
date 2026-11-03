@@ -2,6 +2,10 @@ import { redirectToLoginOnUnauthorized } from "@/modules/auth/unauthorized";
 import { siteContentSchema, type LocalizedString, type SiteContent } from "./types";
 import { createDefaultCards } from "./defaultCards";
 import { createDefaultCredits, type CreditsContent } from "./defaultCredits";
+import {
+  createDefaultTariffs,
+  normalizeTariffs,
+} from "./defaultTariffs";
 import { normalizeCredits } from "./normalizeCredits";
 
 export type ContentMeta = {
@@ -107,6 +111,21 @@ export function parseDraftResponse(data: unknown): DraftResponse {
     ((raw as { cards?: { products?: unknown[] } }).cards?.products?.length || 0) > 0;
   if (!hadCards) {
     content.cards = createDefaultCards();
+  }
+  const hadTariffs =
+    Boolean(raw) &&
+    typeof raw === "object" &&
+    raw !== null &&
+    "tariffs" in raw &&
+    Boolean(
+      (raw as { tariffs?: { individual?: unknown } }).tariffs?.individual
+    );
+  if (!hadTariffs) {
+    content.tariffs = createDefaultTariffs();
+  } else {
+    content.tariffs = normalizeTariffs(
+      (raw as { tariffs?: unknown }).tariffs
+    );
   }
   return {
     content,

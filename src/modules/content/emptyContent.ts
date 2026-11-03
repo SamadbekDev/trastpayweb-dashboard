@@ -1,5 +1,6 @@
 import type { SiteContent } from "./types";
 import { createDefaultCredits } from "./defaultCredits";
+import { createDefaultTariffs } from "./defaultTariffs";
 import { emptyL } from "./localized";
 
 /** Empty wireframe-safe content when API is unavailable. */
@@ -40,6 +41,7 @@ export function createEmptyContent(): SiteContent {
       groups: [],
       products: [],
     },
+    tariffs: createDefaultTariffs(),
     currency: {
       title: emptyL(),
       haveLabel: emptyL(),

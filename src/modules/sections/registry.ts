@@ -11,6 +11,7 @@ import { HeroSection } from "./HeroSection";
 import { NewsSection } from "./NewsSection";
 import { OffersSection } from "./OffersSection";
 import { ProductsSection } from "./ProductsSection";
+import { TariffsSection } from "./TariffsSection";
 import { TrastpaySection } from "./TrastpaySection";
 
 export type SectionConfig = {
@@ -31,6 +32,7 @@ export const SECTION_REGISTRY: SectionConfig[] = [
   { key: "deposits", editable: true, Component: DepositsSection },
   { key: "credits", editable: true, Component: CreditsSection },
   { key: "cards", editable: true, Component: CardsSection },
+  { key: "tariffs", editable: true, Component: TariffsSection },
   { key: "currency", editable: true, Component: CurrencySection },
   { key: "offers", editable: true, Component: OffersSection },
   { key: "news", editable: true, Component: NewsSection },

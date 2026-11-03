@@ -456,6 +456,7 @@ export const siteContentSchema = z.object({
     image: z.string().optional().default(""),
   }),
   credits: z.any().optional(),
+  tariffs: z.any().optional(),
   footer: z.object({
     phones: z.array(footerPhoneSchema).default([]),
     socialLabel: plainLabelSchema.default(""),
@@ -569,6 +570,7 @@ export const SECTION_KEYS = [
   "deposits",
   "credits",
   "cards",
+  "tariffs",
   "currency",
   "offers",
   "news",
@@ -585,6 +587,7 @@ export const EDITABLE_SECTION_KEYS = [
   "deposits",
   "credits",
   "cards",
+  "tariffs",
   "currency",
   "offers",
   "news",

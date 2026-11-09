@@ -13,6 +13,7 @@ import { OffersSection } from "./OffersSection";
 import { ProductsSection } from "./ProductsSection";
 import { TariffsSection } from "./TariffsSection";
 import { TrastpaySection } from "./TrastpaySection";
+import { OfficesSection } from "./OfficesSection";
 
 export type SectionConfig = {
   key: SectionKey;
@@ -38,6 +39,7 @@ export const SECTION_REGISTRY: SectionConfig[] = [
   { key: "news", editable: true, Component: NewsSection },
   { key: "calculator", editable: true, Component: CalculatorSection },
   { key: "trastpay", editable: true, Component: TrastpaySection },
+  { key: "offices", editable: true, Component: OfficesSection },
   { key: "footer", editable: true, Component: FooterSection },
 ];
 

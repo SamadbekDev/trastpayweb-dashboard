@@ -172,6 +172,28 @@ export const depositOfficeSchema = z.object({
   name: localizedStringSchema,
   address: localizedStringSchema,
   hours: localizedStringSchema,
+  city: localizedStringSchema.optional(),
+  lat: z.coerce.number().optional(),
+  lng: z.coerce.number().optional(),
+});
+
+/** Map location for /filialy and product office blocks (CMS officesPage). */
+export const officeLocationSchema = z.object({
+  id: z.string(),
+  type: z.enum(["office", "atm"]).default("office"),
+  name: localizedStringSchema,
+  address: localizedStringSchema,
+  city: localizedStringSchema,
+  hours: localizedStringSchema,
+  lat: z.coerce.number(),
+  lng: z.coerce.number(),
+});
+
+export const officesPageSchema = z.object({
+  officesTitle: localizedStringSchema,
+  defaultCity: localizedStringSchema,
+  mapEmbedUrl: z.string().optional().default(""),
+  locations: z.array(officeLocationSchema).default([]),
 });
 
 export const depositFaqSchema = z.object({
@@ -472,6 +494,20 @@ export const siteContentSchema = z.object({
   }),
   credits: z.any().optional(),
   tariffs: z.any().optional(),
+  officesPage: officesPageSchema.default({
+    officesTitle: {
+      ru: "Офисы банка и банкоматы",
+      uz: "Bank ofislari va bankomatlar",
+      en: "Bank offices and ATMs",
+    },
+    defaultCity: {
+      ru: "Город Ташкент",
+      uz: "Toshkent shahri",
+      en: "Tashkent city",
+    },
+    mapEmbedUrl: "",
+    locations: [],
+  }),
   footer: z.object({
     phones: z.array(footerPhoneSchema).default([]),
     socialLabel: plainLabelSchema.default(""),
@@ -508,6 +544,8 @@ export type CalculatorToggle = z.infer<typeof calculatorToggleSchema>;
 export type CalculatorSuggestedCard = z.infer<
   typeof calculatorSuggestedCardSchema
 >;
+export type OfficeLocation = z.infer<typeof officeLocationSchema>;
+export type OfficesPageConfig = z.infer<typeof officesPageSchema>;
 
 export interface CardOffice {
   id: string;
@@ -594,6 +632,7 @@ export const SECTION_KEYS = [
   "news",
   "calculator",
   "trastpay",
+  "offices",
   "footer",
 ] as const;
 
@@ -611,6 +650,7 @@ export const EDITABLE_SECTION_KEYS = [
   "news",
   "calculator",
   "trastpay",
+  "offices",
   "footer",
 ] as const satisfies readonly SectionKey[];
 

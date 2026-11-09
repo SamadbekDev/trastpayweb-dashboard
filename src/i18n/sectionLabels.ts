@@ -18,6 +18,7 @@ export const SECTION_LABELS_BY_LANG: Record<
     news: "Новости",
     calculator: "Калькулятор",
     trastpay: "Trastpay",
+    offices: "Офисы и банкоматы",
     footer: "Подвал",
   },
   en: {
@@ -33,6 +34,7 @@ export const SECTION_LABELS_BY_LANG: Record<
     news: "News",
     calculator: "Calculator",
     trastpay: "Trastpay",
+    offices: "Offices & ATMs",
     footer: "Footer",
   },
   uz: {
@@ -48,6 +50,7 @@ export const SECTION_LABELS_BY_LANG: Record<
     news: "Yangiliklar",
     calculator: "Kalkulyator",
     trastpay: "Trastpay",
+    offices: "Ofislar va bankomatlar",
     footer: "Pastki qism",
   },
 };

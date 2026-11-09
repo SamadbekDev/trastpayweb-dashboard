@@ -11,7 +11,7 @@
       ],
       "utilityLinks": [
         { "id": "util-1", "label": "1287", "href": "tel:1287" },
-        { "id": "util-2", "label": "филиалы", "href": "#" }
+        { "id": "util-2", "label": "филиалы", "href": "/filialy" }
       ],
       "loginButtonText": "Войти",
       "menuButtonText": "Меню",

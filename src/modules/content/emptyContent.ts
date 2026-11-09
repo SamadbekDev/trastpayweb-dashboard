@@ -1,7 +1,7 @@
 import type { SiteContent } from "./types";
 import { createDefaultCredits } from "./defaultCredits";
 import { createDefaultTariffs } from "./defaultTariffs";
-import { emptyL } from "./localized";
+import { emptyL, fromPlain } from "./localized";
 
 /** Empty wireframe-safe content when API is unavailable. */
 export function createEmptyContent(): SiteContent {
@@ -94,6 +94,12 @@ export function createEmptyContent(): SiteContent {
       ctaText: emptyL(),
       ctaHref: "",
       image: "",
+    },
+    officesPage: {
+      officesTitle: fromPlain("Офисы банка и банкоматы"),
+      defaultCity: fromPlain("Город Ташкент"),
+      mapEmbedUrl: "",
+      locations: [],
     },
     footer: {
       phones: [],

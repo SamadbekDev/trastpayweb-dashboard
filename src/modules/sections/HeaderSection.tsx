@@ -1,71 +1,91 @@
 "use client";
 
 import { useContent } from "@/modules/content";
-import { SectionFrame, SectionImage } from "./primitives";
+import { DynamicField, SectionFrame, SectionImage } from "./primitives";
 
-/** Locked: header is shown from API, not editable in CMS. */
+/** Site-wide header — logo applies everywhere after publish. */
 export function HeaderSection() {
-  const { content } = useContent();
+  const { content, setContent } = useContent();
   const header = content.header;
 
+  function patch(p: Partial<typeof header>) {
+    setContent({ ...content, header: { ...header, ...p } });
+  }
+
   return (
-    <SectionFrame title="Шапка (Header)" locked>
-      <div className="space-y-3 rounded-xl bg-white/60 px-4 py-3 ring-1 ring-slate-200">
+    <SectionFrame title="Шапка (Header)">
+      <div className="mb-4 grid gap-4 sm:grid-cols-[180px_1fr]">
+        <div>
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-brand-blue">
+            DYNAMIC: Логотип
+          </p>
+          <SectionImage
+            className="h-[54px] w-[82.19px]"
+            label="Logo"
+            src={header.logo || ""}
+            fit="contain"
+            onChange={(logo) => patch({ logo })}
+          />
+          {header.logo ? (
+            <button
+              type="button"
+              className="btn-danger mt-2 w-full"
+              onClick={() => patch({ logo: "" })}
+            >
+              Сбросить лого
+            </button>
+          ) : null}
+        </div>
+        <div className="grid gap-3 content-start">
+          <DynamicField label="Подпись лого (alt)">
+            <input
+              className="field"
+              value={header.logoText || ""}
+              onChange={(e) => patch({ logoText: e.target.value })}
+              placeholder="TRASTBANK"
+            />
+          </DynamicField>
+          <DynamicField label="Текст кнопки входа">
+            <input
+              className="field"
+              value={header.loginButtonText || ""}
+              onChange={(e) => patch({ loginButtonText: e.target.value })}
+            />
+          </DynamicField>
+          <DynamicField label="Текст меню">
+            <input
+              className="field"
+              value={header.menuButtonText || ""}
+              onChange={(e) => patch({ menuButtonText: e.target.value })}
+            />
+          </DynamicField>
+        </div>
+      </div>
+
+      <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-slate-600">
+        Логотип из этой секции показывается на главной, во вкладах, картах,
+        кредитах и на странице филиалов после Publish.
+      </p>
+
+      <div className="mt-4 space-y-3 rounded-xl bg-white/60 px-4 py-3 ring-1 ring-slate-200">
         <div className="flex min-h-[56px] flex-wrap items-center gap-4">
           {header.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={header.logo}
-              alt={header.logoText || "Logo"}
-              className="h-10 w-28 object-contain"
-            />
+            <span className="flex h-[54px] w-[82.19px] flex-col items-start gap-[11px] p-4">
+              <img
+                src={header.logo}
+                alt={header.logoText || "Logo"}
+                className="h-[22px] w-[50.19px] object-contain object-left"
+              />
+            </span>
           ) : (
-            <SectionImage className="h-10 w-28" label="Logo" />
+            <span className="text-xs text-slate-400">Лого по умолчанию (/logo.svg)</span>
           )}
           <span className="text-sm font-bold text-slate-800">
-            {header.logoText}
-          </span>
-          <div className="flex flex-1 flex-wrap gap-2">
-            {header.navItems.map((item) => (
-              <span
-                key={item.id}
-                className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-semibold uppercase text-slate-600"
-              >
-                {item.label}
-              </span>
-            ))}
-          </div>
-          <span className="rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">
-            {header.loginButtonText}
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-3">
-          {header.chips.map((chip) => (
-            <span
-              key={chip.id}
-              className="rounded-full bg-[#EAEFF8] px-3 py-1.5 text-xs font-semibold text-slate-700"
-            >
-              {chip.label}
-            </span>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {header.utilityLinks.map((item) => (
-            <span
-              key={item.id}
-              className="text-[10px] font-semibold uppercase text-slate-400"
-            >
-              {item.label}
-            </span>
-          ))}
-          <span className="text-[10px] font-semibold uppercase text-slate-400">
-            {header.menuButtonText}
+            {header.logoText || "TRASTBANK"}
           </span>
         </div>
       </div>
-      <p className="mt-3 text-xs text-slate-500">
-        Шапка не редактируется в CMS — данные приходят из API.
-      </p>
     </SectionFrame>
   );
 }

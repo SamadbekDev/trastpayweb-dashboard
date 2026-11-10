@@ -27,7 +27,7 @@ export type SectionConfig = {
  * Nav, overview, and /dashboard/[section] all read from here.
  */
 export const SECTION_REGISTRY: SectionConfig[] = [
-  { key: "header", editable: false, Component: HeaderSection },
+  { key: "header", editable: true, Component: HeaderSection },
   { key: "hero", editable: true, Component: HeroSection },
   { key: "products", editable: true, Component: ProductsSection },
   { key: "deposits", editable: true, Component: DepositsSection },

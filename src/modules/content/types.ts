@@ -639,6 +639,7 @@ export const SECTION_KEYS = [
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
 export const EDITABLE_SECTION_KEYS = [
+  "header",
   "hero",
   "products",
   "deposits",
@@ -656,11 +657,7 @@ export const EDITABLE_SECTION_KEYS = [
 
 export type EditableSectionKey = (typeof EDITABLE_SECTION_KEYS)[number];
 
-export const LOCKED_SECTION_KEYS = [
-  "header",
-] as const satisfies readonly SectionKey[];
+export const LOCKED_SECTION_KEYS = [] as const satisfies readonly SectionKey[];
 
-/** Header is managed by the backend and is not editable in CMS. */
-export const STATIC_JSON_SECTION_KEYS = [
-  "header",
-] as const satisfies readonly SectionKey[];
+/** Reserved — no sections are forced from static JSON anymore. */
+export const STATIC_JSON_SECTION_KEYS = [] as const satisfies readonly SectionKey[];

@@ -82,19 +82,21 @@ export function DashboardNav({ open, onClose }: Props) {
             </Link>
           </div>
         ) : null}
-        <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            {t("locked")}
-          </p>
-          {LOCKED_SECTIONS.map(({ key }) => (
-            <p
-              key={key}
-              className="mt-1 px-3 text-xs text-slate-400 dark:text-slate-400"
-            >
-              {SECTION_LABELS_BY_LANG[lang][key]}
+        {LOCKED_SECTIONS.length > 0 ? (
+          <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              {t("locked")}
             </p>
-          ))}
-        </div>
+            {LOCKED_SECTIONS.map(({ key }) => (
+              <p
+                key={key}
+                className="mt-1 px-3 text-xs text-slate-400 dark:text-slate-400"
+              >
+                {SECTION_LABELS_BY_LANG[lang][key]}
+              </p>
+            ))}
+          </div>
+        ) : null}
       </nav>
       <div className="shrink-0 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
         <p className="text-[11px] text-slate-400">v{APP_VERSION}</p>

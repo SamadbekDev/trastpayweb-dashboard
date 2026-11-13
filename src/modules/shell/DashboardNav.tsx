@@ -68,7 +68,7 @@ export function DashboardNav({ open, onClose }: Props) {
           );
         })}
         {isSuperAdmin ? (
-          <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <div className="mt-4 space-y-1 border-t border-slate-100 pt-3 dark:border-slate-800">
             <Link
               href="/dashboard/admins"
               onClick={onClose}
@@ -79,6 +79,17 @@ export function DashboardNav({ open, onClose }: Props) {
               }`}
             >
               Админы
+            </Link>
+            <Link
+              href="/dashboard/audit"
+              onClick={onClose}
+              className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+                pathname === "/dashboard/audit"
+                  ? "bg-blue-50 text-brand-blue"
+                  : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900"
+              }`}
+            >
+              Аудит
             </Link>
           </div>
         ) : null}

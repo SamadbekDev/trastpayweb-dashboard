@@ -9,7 +9,7 @@ import {
 } from "@/modules/content/defaultTariffs";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionFrame } from "./primitives";
+import { DynamicField, SectionFrame, SectionTabs } from "./primitives";
 
 type AudienceKey = "individual" | "corporate";
 
@@ -234,27 +234,15 @@ export function TariffsSection() {
         />
       </div>
 
-      <div className="mb-4 flex gap-2 rounded-[14px] bg-[#EEEEF0] p-1">
-        {(
-          [
-            ["individual", "Физ. лицам"],
-            ["corporate", "Юр. лицам"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`flex-1 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors ${
-              tab === key
-                ? "bg-[#2D6EE3] text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <SectionTabs
+        tabs={[
+          { id: "individual", label: "Физ. лицам" },
+          { id: "corporate", label: "Юр. лицам" },
+        ]}
+        active={tab}
+        onChange={setTab}
+        className="mb-4"
+      />
 
       <AudienceEditor
         audience={tab}

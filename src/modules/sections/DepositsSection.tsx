@@ -1,11 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useContent, useDisplayL, fromPlain } from "@/modules/content";
 import type { DepositCategory, DepositProduct } from "@/modules/content";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionImage, SectionFrame } from "./primitives";
+import { DynamicField, SectionImage, SectionFrame, SectionTabs } from "./primitives";
 
 const CATEGORIES: { id: DepositCategory; label: string }[] = [
   { id: "sum", label: "Сумовые" },
@@ -102,8 +103,20 @@ export function DepositsSection() {
     });
   }
 
+  const [sectionTab, setSectionTab] = useState<"products" | "filters">("products");
+
   return (
     <SectionFrame title={d(section.title) || "Вклады"}>
+      <SectionTabs
+        tabs={[
+          { id: "products", label: "Вклады" },
+          { id: "filters", label: "Заголовок и фильтры" },
+        ]}
+        active={sectionTab}
+        onChange={setSectionTab}
+      />
+      {sectionTab === "filters" && (
+        <>
       <div className="mb-4">
         <LocalizedInput
           label="Section Title"
@@ -189,7 +202,11 @@ export function DepositsSection() {
           + Фильтр
         </button>
       </div>
+        </>
+      )}
 
+      {sectionTab === "products" && (
+        <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Вклады
@@ -332,6 +349,8 @@ export function DepositsSection() {
       <button type="button" className="btn-secondary mt-3" onClick={addDeposit}>
         + Вклад
       </button>
+        </>
+      )}
     </SectionFrame>
   );
 }

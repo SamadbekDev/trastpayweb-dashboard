@@ -494,6 +494,8 @@ export const siteContentSchema = z.object({
   }),
   credits: z.any().optional(),
   tariffs: z.any().optional(),
+  transfers: z.any().optional(),
+  appBanner: z.any().optional(),
   officesPage: officesPageSchema.default({
     officesTitle: {
       ru: "Офисы банка и банкоматы",
@@ -627,6 +629,8 @@ export const SECTION_KEYS = [
   "credits",
   "cards",
   "tariffs",
+  "transfers",
+  "appBanner",
   "currency",
   "offers",
   "news",
@@ -646,6 +650,8 @@ export const EDITABLE_SECTION_KEYS = [
   "credits",
   "cards",
   "tariffs",
+  "transfers",
+  "appBanner",
   "currency",
   "offers",
   "news",

@@ -1,12 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useContent } from "@/modules/content";
 import { createItemId } from "./createItemId";
-import { DynamicField, SectionFrame } from "./primitives";
+import { DynamicField, SectionFrame, SectionTabs } from "./primitives";
+
+type FooterTab = "general" | "social" | "columns" | "qr";
+
+const FOOTER_TABS: ReadonlyArray<{ id: FooterTab; label: string }> = [
+  { id: "general", label: "Основное и телефоны" },
+  { id: "social", label: "Соцсети" },
+  { id: "columns", label: "Колонки и ссылки" },
+  { id: "qr", label: "QR-коды" },
+];
 
 export function FooterSection() {
   const { content, setContent } = useContent();
+  const [tab, setTab] = useState<FooterTab>("general");
   const footer = content.footer;
 
   function patch(p: Partial<typeof footer>) {
@@ -15,6 +26,9 @@ export function FooterSection() {
 
   return (
     <SectionFrame title="Подвал">
+      <SectionTabs tabs={FOOTER_TABS} active={tab} onChange={setTab} />
+      {tab === "general" && (
+        <>
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <DynamicField label="Social label">
           <input
@@ -110,7 +124,11 @@ export function FooterSection() {
           + Телефон
         </button>
       </div>
+        </>
+      )}
 
+      {tab === "social" && (
+        <>
       <h3 className="mb-2 text-xs font-semibold uppercase text-slate-500">
         Social
       </h3>
@@ -174,7 +192,11 @@ export function FooterSection() {
           + Соцсеть
         </button>
       </div>
+        </>
+      )}
 
+      {tab === "columns" && (
+        <>
       <h3 className="mb-2 text-xs font-semibold uppercase text-slate-500">
         Columns / Links
       </h3>
@@ -319,7 +341,11 @@ export function FooterSection() {
           + Колонка
         </button>
       </div>
+        </>
+      )}
 
+      {tab === "qr" && (
+        <>
       <h3 className="mb-2 text-xs font-semibold uppercase text-slate-500">QR</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         {footer.qr.map((item) => {
@@ -393,6 +419,8 @@ export function FooterSection() {
       >
         + QR
       </button>
+        </>
+      )}
     </SectionFrame>
   );
 }

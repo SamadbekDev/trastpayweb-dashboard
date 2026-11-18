@@ -213,3 +213,34 @@ export function DynamicField({
     </div>
   );
 }
+
+export function SectionTabs<T extends string>({
+  tabs,
+  active,
+  onChange,
+  className = "mb-5",
+}: {
+  tabs: ReadonlyArray<{ id: T; label: string }>;
+  active: T;
+  onChange: (id: T) => void;
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          onClick={() => onChange(t.id)}
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            active === t.id
+              ? "bg-brand-blue text-white"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          }`}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}

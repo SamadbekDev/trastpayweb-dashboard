@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   useContent,
   useDisplayL,
@@ -14,7 +14,16 @@ import { createCardDetailsFromProduct } from "@/modules/content/emptyCardDetails
 import { useI18n } from "@/i18n/useI18n";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionFrame, SectionImage } from "./primitives";
+import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
+
+type CardTab = "hero" | "steps" | "virtual" | "offices";
+
+const CARD_TABS: ReadonlyArray<{ id: CardTab; label: string }> = [
+  { id: "hero", label: "Hero и условия" },
+  { id: "steps", label: "Шаги и похожие" },
+  { id: "virtual", label: "Виртуальная карта" },
+  { id: "offices", label: "Офисы и FAQ" },
+];
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -33,6 +42,7 @@ export function CardDetailSection({ productId }: Props) {
   const { content, setContent } = useContent();
   const { t } = useI18n();
   const d = useDisplayL();
+  const [tab, setTab] = useState<CardTab>("hero");
   const section = (content.cards ?? createDefaultCards()) as CardsConfig;
   const product = section.products.find((item) => item.id === productId);
 
@@ -68,7 +78,10 @@ export function CardDetailSection({ productId }: Props) {
 
   return (
     <SectionFrame title={d(product.title) || "Страница карты"}>
+      <SectionTabs tabs={CARD_TABS} active={tab} onChange={setTab} />
       <div className="space-y-4">
+        {tab === "hero" && (
+          <>
         <Block title={t("depositBlockHero")}>
           <LocalizedInput
             label="Hero title"
@@ -282,7 +295,11 @@ export function CardDetailSection({ productId }: Props) {
             {t("depositAddHighlight")}
           </button>
         </Block>
+          </>
+        )}
 
+        {tab === "steps" && (
+          <>
         <Block title="Как открыть карту">
           <LocalizedInput
             label="Steps title"
@@ -410,7 +427,11 @@ export function CardDetailSection({ productId }: Props) {
             </div>
           ))}
         </Block>
+          </>
+        )}
 
+        {tab === "virtual" && (
+          <>
         <Block title="Виртуальная карта">
           <LocalizedInput
             label="Title"
@@ -468,7 +489,11 @@ export function CardDetailSection({ productId }: Props) {
             </DynamicField>
           </div>
         </Block>
+          </>
+        )}
 
+        {tab === "offices" && (
+          <>
         <Block title={t("depositBlockOffices")}>
           <LocalizedInput
             label="Title"
@@ -641,6 +666,8 @@ export function CardDetailSection({ productId }: Props) {
             {t("depositAddFaq")}
           </button>
         </Block>
+          </>
+        )}
       </div>
     </SectionFrame>
   );

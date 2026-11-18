@@ -1,10 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { useContent, fromPlain } from "@/modules/content";
 import type { CreditsContent } from "@/modules/content/defaultCredits";
 import { createDefaultCredits } from "@/modules/content/defaultCredits";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionFrame, SectionImage } from "./primitives";
+import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
+
+type CreditTab = "card" | "calculator" | "info" | "app" | "faq";
+
+const CREDIT_TABS: ReadonlyArray<{ id: CreditTab; label: string }> = [
+  { id: "card", label: "Карточка и шапка" },
+  { id: "calculator", label: "Калькулятор" },
+  { id: "info", label: "Информация и условия" },
+  { id: "app", label: "Приложение" },
+  { id: "faq", label: "Вопросы" },
+];
 
 type CreditsPage = CreditsContent["pages"]["mortgage"];
 type MicroPage = CreditsContent["pages"]["micro"];
@@ -79,8 +90,13 @@ export function CreditDetailSection({ productId }: { productId: string }) {
     });
   }
 
+  const [tab, setTab] = useState<CreditTab>("card");
+
   return (
     <SectionFrame title="Страница кредита">
+      <SectionTabs tabs={CREDIT_TABS} active={tab} onChange={setTab} />
+      {tab === "card" && (
+        <>
       <p className="mb-4 text-sm text-slate-500">
         Текст ниже общий для всех продуктов с шаблоном «{template}». Поля карточки относятся только к этому кредиту.
       </p>
@@ -325,8 +341,12 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           })
         }
       />
+        </>
+      )}
 
-      <h3 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-slate-500">Калькулятор</h3>
+      {tab === "calculator" && (
+        <>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Калькулятор</h3>
       <div className="mb-6 grid gap-3 md:grid-cols-3">
         <DynamicField label="Ставка (доля, 0.17 = 17%)">
           <input
@@ -372,7 +392,11 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           }
         />
       )}
+        </>
+      )}
 
+      {tab === "info" && (
+        <>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Полезная информация</h3>
       <LocalizedInput label="Заголовок секции" value={page.infoTitle} onChange={(infoTitle) => save({ ...page, infoTitle })} />
       <SectionImage
@@ -655,7 +679,11 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           </div>
         </div>
       )}
+        </>
+      )}
 
+      {tab === "app" && (
+        <>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Приложение</h3>
       <div className="mb-6 grid gap-3 md:grid-cols-2">
         <LocalizedInput label="Заголовок" value={page.appTitle} onChange={(appTitle) => save({ ...page, appTitle })} />
@@ -685,7 +713,11 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           onChange={(appImage) => save({ ...page, appImage })}
         />
       </div>
+        </>
+      )}
 
+      {tab === "faq" && (
+        <>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Вопросы</h3>
       <LocalizedInput label="Заголовок FAQ" value={page.faqTitle} onChange={(faqTitle) => save({ ...page, faqTitle })} />
       <LocalizedInput label="Кнопка «Показать ещё»" value={page.faqMore} onChange={(faqMore) => save({ ...page, faqMore })} />
@@ -697,6 +729,8 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           </div>
         ))}
       </div>
+        </>
+      )}
     </SectionFrame>
   );
 }

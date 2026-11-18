@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   useContent,
   useDisplayL,
@@ -12,7 +12,17 @@ import {
 import { useI18n } from "@/i18n/useI18n";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionFrame, SectionImage } from "./primitives";
+import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
+
+type DepositTab = "hero" | "benefits" | "calculator" | "info" | "offices";
+
+const DEPOSIT_TABS: ReadonlyArray<{ id: DepositTab; label: string }> = [
+  { id: "hero", label: "Hero и условия" },
+  { id: "benefits", label: "Преимущества и шаги" },
+  { id: "calculator", label: "Калькулятор" },
+  { id: "info", label: "Информация и документы" },
+  { id: "offices", label: "Офисы и FAQ" },
+];
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -31,6 +41,7 @@ export function DepositDetailSection({ productId }: Props) {
   const { content, setContent } = useContent();
   const { t } = useI18n();
   const d = useDisplayL();
+  const [tab, setTab] = useState<DepositTab>("hero");
   const section = content.deposits;
   const product = section.products.find((item) => item.id === productId);
 
@@ -61,7 +72,10 @@ export function DepositDetailSection({ productId }: Props) {
 
   return (
     <SectionFrame title={d(product.title) || "Страница вклада"}>
+      <SectionTabs tabs={DEPOSIT_TABS} active={tab} onChange={setTab} />
       <div className="space-y-4">
+        {tab === "hero" && (
+          <>
         {/* 1. Hero */}
         <Block title={t("depositBlockHero")}>
           <LocalizedInput
@@ -244,7 +258,11 @@ export function DepositDetailSection({ productId }: Props) {
             {t("depositAddHighlight")}
           </button>
         </Block>
+          </>
+        )}
 
+        {tab === "benefits" && (
+          <>
         {/* 3. Benefits */}
         <Block title={t("depositBlockBenefits")}>
           {details.benefits.map((item, index) => (
@@ -514,7 +532,11 @@ export function DepositDetailSection({ productId }: Props) {
             {t("depositAddStep")}
           </button>
         </Block>
+          </>
+        )}
 
+        {tab === "calculator" && (
+          <>
         {/* 5. Calculator */}
         <Block title={t("depositBlockCalculator")}>
           <SectionImage
@@ -674,7 +696,11 @@ export function DepositDetailSection({ productId }: Props) {
             {t("depositAddTerm")}
           </button>
         </Block>
+          </>
+        )}
 
+        {tab === "info" && (
+          <>
         {/* 6. Useful info */}
         <Block title={t("depositBlockInfo")}>
           <LocalizedInput
@@ -938,7 +964,11 @@ export function DepositDetailSection({ productId }: Props) {
             {t("depositAddDocument")}
           </button>
         </Block>
+          </>
+        )}
 
+        {tab === "offices" && (
+          <>
         {/* 8. Offices */}
         <Block title={t("depositBlockOffices")}>
           <LocalizedInput
@@ -1180,6 +1210,8 @@ export function DepositDetailSection({ productId }: Props) {
             {t("depositAddFaq")}
           </button>
         </Block>
+          </>
+        )}
       </div>
     </SectionFrame>
   );

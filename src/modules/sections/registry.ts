@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { SectionKey } from "@/modules/content/types";
+import { AppBannerSection } from "./AppBannerSection";
 import { CalculatorSection } from "./CalculatorSection";
 import { CardsSection } from "./CardsSection";
 import { CurrencySection } from "./CurrencySection";
@@ -12,6 +13,7 @@ import { NewsSection } from "./NewsSection";
 import { OffersSection } from "./OffersSection";
 import { ProductsSection } from "./ProductsSection";
 import { TariffsSection } from "./TariffsSection";
+import { TransfersSection } from "./TransfersSection";
 import { TrastpaySection } from "./TrastpaySection";
 import { OfficesSection } from "./OfficesSection";
 
@@ -34,6 +36,8 @@ export const SECTION_REGISTRY: SectionConfig[] = [
   { key: "credits", editable: true, Component: CreditsSection },
   { key: "cards", editable: true, Component: CardsSection },
   { key: "tariffs", editable: true, Component: TariffsSection },
+  { key: "transfers", editable: true, Component: TransfersSection },
+  { key: "appBanner", editable: true, Component: AppBannerSection },
   { key: "currency", editable: true, Component: CurrencySection },
   { key: "offers", editable: true, Component: OffersSection },
   { key: "news", editable: true, Component: NewsSection },

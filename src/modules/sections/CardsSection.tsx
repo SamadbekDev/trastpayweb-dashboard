@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useContent, useDisplayL, fromPlain } from "@/modules/content";
 import type { CardCategory, CardProduct, LocalizedString } from "@/modules/content";
 import { createDefaultCards } from "@/modules/content/defaultCards";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionImage, SectionFrame } from "./primitives";
+import { DynamicField, SectionImage, SectionFrame, SectionTabs } from "./primitives";
 
 type CardsSectionData = {
   title: LocalizedString;
@@ -87,8 +88,21 @@ export function CardsSection() {
     });
   }
 
+  const [sectionTab, setSectionTab] = useState<"products" | "filters" | "groups">("products");
+
   return (
     <SectionFrame title={d(section.title) || "Карты"}>
+      <SectionTabs
+        tabs={[
+          { id: "products", label: "Карты" },
+          { id: "groups", label: "Группы" },
+          { id: "filters", label: "Заголовок и фильтры" },
+        ]}
+        active={sectionTab}
+        onChange={setSectionTab}
+      />
+      {sectionTab === "filters" && (
+        <>
       <div className="mb-4">
         <LocalizedInput
           label="Section Title"
@@ -174,7 +188,11 @@ export function CardsSection() {
           + Фильтр
         </button>
       </div>
+        </>
+      )}
 
+      {sectionTab === "groups" && (
+        <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Группы
@@ -229,7 +247,11 @@ export function CardsSection() {
           </div>
         ))}
       </div>
+        </>
+      )}
 
+      {sectionTab === "products" && (
+        <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Карты
@@ -387,6 +409,8 @@ export function CardsSection() {
       <button type="button" className="btn-secondary mt-3" onClick={addCard}>
         + Карта
       </button>
+        </>
+      )}
     </SectionFrame>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useContent } from "@/modules/content";
 import {
   createDefaultTransfers,
@@ -19,7 +20,7 @@ const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: "howto", label: "Преимущества и шаги" },
   { id: "systems", label: "Системы переводов" },
   { id: "tariffs", label: "Таблица тарифов" },
-  { id: "faq", label: "FAQ и приложение" },
+  { id: "faq", label: "FAQ" },
 ];
 
 function TextField({
@@ -1072,72 +1073,14 @@ export function TransfersSection() {
             </div>
           </div>
 
-          <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-            <h3 className="mb-3 text-sm font-semibold text-slate-800">
-              Нижний баннер мобильного приложения
-            </h3>
-            <div className="grid gap-3 md:grid-cols-2">
-              <LocalizedInput
-                label="Заголовок"
-                value={data.appBanner.title}
-                onChange={(title) =>
-                  setTransfers({
-                    ...data,
-                    appBanner: { ...data.appBanner, title },
-                  })
-                }
-              />
-              <LocalizedInput
-                label="Описание"
-                value={data.appBanner.text}
-                onChange={(text) =>
-                  setTransfers({
-                    ...data,
-                    appBanner: { ...data.appBanner, text },
-                  })
-                }
-              />
-              <LocalizedInput
-                label="Основная кнопка"
-                value={data.appBanner.primary}
-                onChange={(primary) =>
-                  setTransfers({
-                    ...data,
-                    appBanner: { ...data.appBanner, primary },
-                  })
-                }
-              />
-              <TextField
-                label="Ссылка основной кнопки"
-                value={data.appBanner.primaryHref}
-                onChange={(primaryHref) =>
-                  setTransfers({
-                    ...data,
-                    appBanner: { ...data.appBanner, primaryHref },
-                  })
-                }
-              />
-              <LocalizedInput
-                label="Вторая кнопка"
-                value={data.appBanner.secondary}
-                onChange={(secondary) =>
-                  setTransfers({
-                    ...data,
-                    appBanner: { ...data.appBanner, secondary },
-                  })
-                }
-              />
-              <TextField
-                label="Ссылка второй кнопки"
-                value={data.appBanner.secondaryHref}
-                onChange={(secondaryHref) =>
-                  setTransfers({
-                    ...data,
-                    appBanner: { ...data.appBanner, secondaryHref },
-                  })
-                }
-              />
-            </div>
+          <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600 ring-1 ring-slate-200">
+            Нижний баннер мобильного приложения общий для всех страниц.{" "}
+            <Link
+              href="/dashboard/appBanner"
+              className="font-semibold text-brand-blue hover:underline"
+            >
+              Редактировать в разделе «Мобильное приложение» →
+            </Link>
           </div>
         </div>
       )}

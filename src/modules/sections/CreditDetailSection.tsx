@@ -57,6 +57,7 @@ type EditablePage = Omit<
 export function CreditDetailSection({ productId }: { productId: string }) {
   const { content, setContent } = useContent();
   const section = (content.credits ?? createDefaultCredits()) as CreditsContent;
+  const [tab, setTab] = useState<CreditTab>("card");
   const product = section.products.find((item) => item.id === productId);
   if (!product) return null;
 
@@ -89,8 +90,6 @@ export function CreditDetailSection({ productId }: { productId: string }) {
       [key]: page[key].map((item) => (item.id === id ? { ...item, ...next } : item)),
     });
   }
-
-  const [tab, setTab] = useState<CreditTab>("card");
 
   return (
     <SectionFrame title="Страница кредита">

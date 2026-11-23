@@ -85,6 +85,19 @@ export function NewsSection() {
                 }
               />
             </DynamicField>
+            <SectionImage
+              className="h-28"
+              fit="cover"
+              label="Картинка новости"
+              src={item.image}
+              onChange={(image) =>
+                patch({
+                  items: section.items.map((n) =>
+                    n.id === item.id ? { ...n, image } : n
+                  ),
+                })
+              }
+            />
             <button
               type="button"
               className="btn-danger"
@@ -112,6 +125,7 @@ export function NewsSection() {
                 category: fromPlain("Пресс-релизы"),
                 date: "",
                 href: "#",
+                image: "",
               },
             ],
           })

@@ -346,6 +346,8 @@ export const newsItemSchema = z.object({
   category: localizedStringSchema,
   date: z.string().default(""),
   href: z.string().optional().default(""),
+  /** Card picture on the site's «Новости банка» strip */
+  image: z.string().optional().default(""),
 });
 
 export const newsPromoSchema = z.object({
@@ -389,6 +391,7 @@ export const footerSocialSchema = z.object({
   id: z.string(),
   label: plainLabelSchema,
   href: z.string().default("#"),
+  icon: z.string().optional().default(""),
 });
 
 export const footerQrSchema = z.preprocess(
@@ -426,6 +429,8 @@ export const siteContentSchema = z.object({
     buttonText: localizedStringSchema,
     buttonHref: z.string().optional().default(""),
     image: z.string().optional().default(""),
+    /** Looping background video of the main banner; shown on the site instead of `image` */
+    video: z.string().optional().default(""),
     backgroundColor: z.string().optional().default(""),
     sideCards: z.array(heroSideCardSchema).default([]),
   }),

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useContent } from "@/modules/content";
 import { createItemId } from "./createItemId";
-import { DynamicField, SectionFrame, SectionTabs } from "./primitives";
+import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
 
 type FooterTab = "general" | "social" | "columns" | "qr";
 
@@ -136,8 +136,37 @@ export function FooterSection() {
         {footer.social.map((item) => (
           <div
             key={item.id}
-            className="grid gap-2 rounded-lg bg-white p-3 ring-1 ring-slate-200 sm:grid-cols-[1fr_1fr_auto]"
+            className="grid gap-2 rounded-lg bg-white p-3 ring-1 ring-slate-200 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-end"
           >
+            <div className="flex flex-col items-start gap-1">
+              <SectionImage
+                className="h-16 w-16"
+                label="Иконка"
+                src={item.icon}
+                onChange={(icon) =>
+                  patch({
+                    social: footer.social.map((s) =>
+                      s.id === item.id ? { ...s, icon } : s
+                    ),
+                  })
+                }
+              />
+              {item.icon ? (
+                <button
+                  type="button"
+                  className="text-[11px] text-slate-500 hover:text-red-600"
+                  onClick={() =>
+                    patch({
+                      social: footer.social.map((s) =>
+                        s.id === item.id ? { ...s, icon: "" } : s
+                      ),
+                    })
+                  }
+                >
+                  Убрать иконку
+                </button>
+              ) : null}
+            </div>
             <DynamicField label="Label">
               <input
                 className="field text-sm"
@@ -184,7 +213,7 @@ export function FooterSection() {
             patch({
               social: [
                 ...footer.social,
-                { id: createItemId("soc"), label: "", href: "#" },
+                { id: createItemId("soc"), label: "", href: "#", icon: "" },
               ],
             })
           }

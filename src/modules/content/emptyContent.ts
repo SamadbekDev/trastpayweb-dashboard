@@ -21,6 +21,7 @@ export function createEmptyContent(): SiteContent {
       buttonText: emptyL(),
       buttonHref: "",
       image: "",
+      video: "",
       backgroundColor: "#C5DBF5",
       sideCards: [],
     },

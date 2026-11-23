@@ -62,6 +62,8 @@ type SectionImageProps = {
   onChange?: (url: string) => void;
   /** Preview fit — contain keeps icons/photos unstretched (default) */
   fit?: "contain" | "cover";
+  /** "video" accepts mp4/webm and previews a muted looping video */
+  kind?: "image" | "video";
 };
 
 export function SectionImage({
@@ -70,6 +72,7 @@ export function SectionImage({
   src,
   onChange,
   fit = "contain",
+  kind = "image",
 }: SectionImageProps) {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -78,8 +81,8 @@ export function SectionImage({
   const uploadFile = useCallback(
     async (file: File) => {
       if (!onChange) return;
-      if (!file.type.startsWith("image/")) {
-        setError("Нужен файл изображения");
+      if (!file.type.startsWith(`${kind}/`)) {
+        setError(kind === "video" ? "Нужен видеофайл (mp4, webm)" : "Нужен файл изображения");
         return;
       }
       setUploading(true);
@@ -101,7 +104,7 @@ export function SectionImage({
         setUploading(false);
       }
     },
-    [onChange]
+    [onChange, kind]
   );
 
   function onDrop(e: DragEvent) {
@@ -134,7 +137,18 @@ export function SectionImage({
         onDragLeave={interactive ? () => setDragOver(false) : undefined}
         onDrop={interactive ? onDrop : undefined}
       >
-        {src ? (
+        {src && kind === "video" ? (
+          <video
+            src={src}
+            muted
+            loop
+            autoPlay
+            playsInline
+            className={`absolute inset-0 h-full w-full ${
+              fit === "cover" ? "object-cover" : "object-contain"
+            }`}
+          />
+        ) : src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={src}
@@ -181,7 +195,7 @@ export function SectionImage({
         {interactive ? (
           <input
             type="file"
-            accept="image/*"
+            accept={kind === "video" ? "video/mp4,video/webm" : "image/*"}
             className="absolute inset-0 cursor-pointer opacity-0"
             disabled={uploading}
             onChange={(e) => {

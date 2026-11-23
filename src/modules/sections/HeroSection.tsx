@@ -111,6 +111,22 @@ export function HeroSection() {
               onChange={(e) => patch({ image: e.target.value })}
             />
           </DynamicField>
+          <SectionImage
+            className="min-h-[160px]"
+            kind="video"
+            fit="cover"
+            label="Hero Video (mp4/webm, вместо картинки)"
+            src={hero.video}
+            onChange={(video) => patch({ video })}
+          />
+          <DynamicField label="Video URL">
+            <input
+              className="field"
+              value={hero.video || ""}
+              onChange={(e) => patch({ video: e.target.value })}
+              placeholder="Пусто — сайт покажет картинку / стандартное видео"
+            />
+          </DynamicField>
         </div>
       </div>
 

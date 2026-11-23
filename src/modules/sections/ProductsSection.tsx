@@ -1,6 +1,7 @@
 "use client";
 
-import { useContent, useDisplayL } from "@/modules/content";
+import { useContent, useDisplayL, fromPlain } from "@/modules/content";
+import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionImage, SectionFrame } from "./primitives";
 
@@ -81,9 +82,40 @@ export function ProductsSection() {
               />
               Featured
             </label>
+            <button
+              type="button"
+              className="btn-danger mt-auto"
+              onClick={() =>
+                patch({
+                  items: section.items.filter((i) => i.id !== item.id),
+                })
+              }
+            >
+              Удалить карточку
+            </button>
           </div>
         ))}
       </div>
+      <button
+        type="button"
+        className="btn-secondary mt-3"
+        onClick={() =>
+          patch({
+            items: [
+              ...section.items,
+              {
+                id: createItemId("p"),
+                label: fromPlain("Новый продукт"),
+                icon: "",
+                href: "#",
+                featured: false,
+              },
+            ],
+          })
+        }
+      >
+        + Карточка
+      </button>
     </SectionFrame>
   );
 }

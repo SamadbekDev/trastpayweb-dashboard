@@ -6,18 +6,26 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { useSession } from "next-auth/react";
-import type { SiteContent } from "./types";
+import { SECTION_KEYS, type SectionKey, type SiteContent } from "./types";
 import {
   loadDraft,
   publishDraft,
   saveDraftContent,
   type ContentMeta,
+  type DraftResponse,
 } from "./content-client";
 import { createEmptyContent } from "./emptyContent";
+
+/**
+ * `load` — the draft could not be loaded, editors are hidden (nothing to edit).
+ * `save` — saving/publishing failed; the editors and the user's edits stay.
+ */
+export type ContentErrorKind = "load" | "save";
 
 /** Full content state — content may be null while loading or on error. */
 type ContentState = {
@@ -29,15 +37,19 @@ type ContentState = {
   publishing: boolean;
   /** Local edits not yet saved to draft API. */
   isDirty: boolean;
+  /** Sections whose local edits are not saved yet. */
+  dirtySections: ReadonlySet<SectionKey>;
   /** True when draft was loaded from API successfully. */
   backendAvailable: boolean;
   message: string | null;
   error: string | null;
+  errorKind: ContentErrorKind | null;
   saveDraft: () => Promise<void>;
   /** Saves draft first if dirty, then publishes. */
   publish: () => Promise<void>;
   reload: () => Promise<void>;
   clearMessage: () => void;
+  clearError: () => void;
 };
 
 /** Same as ContentState, but content is guaranteed (empty placeholder if offline). */
@@ -48,8 +60,16 @@ type LoadedContent = Omit<ContentState, "content" | "setContent"> & {
 
 const ContentContext = createContext<ContentState | null>(null);
 
-function snapshot(content: SiteContent): string {
-  return JSON.stringify(content);
+function snapshot(value: unknown): string {
+  return JSON.stringify(value) ?? "";
+}
+
+function sectionSnapshots(content: SiteContent): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of SECTION_KEYS) {
+    out[key] = snapshot((content as Record<string, unknown>)[key]);
+  }
+  return out;
 }
 
 /**
@@ -59,7 +79,8 @@ function snapshot(content: SiteContent): string {
 export function ContentProvider({ children }: { children: ReactNode }) {
   const { status } = useSession();
   const [content, setContent] = useState<SiteContent | null>(null);
-  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
+  /** Per-section JSON of the last saved draft — base for the dirty checks. */
+  const [saved, setSaved] = useState<Record<string, string> | null>(null);
   const [meta, setMeta] = useState<ContentMeta>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -67,103 +88,167 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [backendAvailable, setBackendAvailable] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<ContentErrorKind | null>(null);
 
-  const applyDraft = useCallback(
-    (response: { content: SiteContent; meta: ContentMeta }) => {
-      setContent(response.content);
-      setMeta(response.meta);
-      setSavedSnapshot(snapshot(response.content));
+  // Latest content, readable after an `await` without stale closures.
+  const contentRef = useRef<SiteContent | null>(null);
+  contentRef.current = content;
+  const busyRef = useRef(false);
+
+  const applyDraft = useCallback((response: DraftResponse) => {
+    setContent(response.content);
+    setMeta(response.meta);
+    setSaved(sectionSnapshots(response.content));
+  }, []);
+
+  /**
+   * Applies a save/publish response without throwing away what the user typed
+   * while the request was in flight.
+   */
+  const applyAfterWrite = useCallback(
+    (response: DraftResponse, sent: SiteContent) => {
+      if (contentRef.current === sent) {
+        applyDraft(response);
+      } else {
+        setMeta(response.meta);
+        setSaved(sectionSnapshots(sent));
+      }
     },
-    []
+    [applyDraft]
   );
 
-  const isDirty = useMemo(() => {
-    if (!content || savedSnapshot === null) return false;
-    return snapshot(content) !== savedSnapshot;
-  }, [content, savedSnapshot]);
+  const dirtySections = useMemo(() => {
+    const dirty = new Set<SectionKey>();
+    if (!content || !saved) return dirty;
+    for (const key of SECTION_KEYS) {
+      if (snapshot((content as Record<string, unknown>)[key]) !== saved[key]) {
+        dirty.add(key);
+      }
+    }
+    return dirty;
+  }, [content, saved]);
+
+  const isDirty = dirtySections.size > 0;
+
+  const showLoadError = useCallback((text: string) => {
+    // Keep layout alive with empty content, not a thrown render.
+    const empty = createEmptyContent();
+    setContent(empty);
+    setSaved(sectionSnapshots(empty));
+    setMeta({});
+    setBackendAvailable(false);
+    setError(text);
+    setErrorKind("load");
+  }, []);
 
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setErrorKind(null);
     setMessage(null);
     try {
       applyDraft(await loadDraft());
       setBackendAvailable(true);
     } catch (e) {
-      // Keep layout alive with empty content, not a thrown render.
-      const empty = createEmptyContent();
-      setContent(empty);
-      setSavedSnapshot(snapshot(empty));
-      setMeta({});
-      setBackendAvailable(false);
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Не удалось подключиться к backend"
+      showLoadError(
+        e instanceof Error ? e.message : "Не удалось подключиться к backend"
       );
     } finally {
       setLoading(false);
     }
-  }, [applyDraft]);
+  }, [applyDraft, showLoadError]);
 
   useEffect(() => {
     if (status === "loading") return;
 
     if (status === "unauthenticated") {
       setLoading(false);
-      const empty = createEmptyContent();
-      setContent(empty);
-      setSavedSnapshot(snapshot(empty));
-      setBackendAvailable(false);
-      setError("Требуется авторизация");
+      showLoadError("Требуется авторизация");
       return;
     }
 
     void reload();
-  }, [status, reload]);
+  }, [status, reload, showLoadError]);
 
   const saveDraft = useCallback(async () => {
-    if (!content || !backendAvailable) return;
+    const current = contentRef.current;
+    if (!current || !backendAvailable || busyRef.current) return;
+    busyRef.current = true;
     setSaving(true);
     setMessage(null);
     setError(null);
+    setErrorKind(null);
     try {
-      applyDraft(await saveDraftContent(content));
-      setBackendAvailable(true);
-      setMessage("Успешно сохранен в черновик");
+      applyAfterWrite(await saveDraftContent(current), current);
+      setMessage("Черновик сохранён");
     } catch (e) {
-      setBackendAvailable(false);
+      // The draft is still loaded and the edits are still here — only report.
       setError(e instanceof Error ? e.message : "Ошибка сохранения");
+      setErrorKind("save");
     } finally {
+      busyRef.current = false;
       setSaving(false);
     }
-  }, [content, backendAvailable, applyDraft]);
+  }, [backendAvailable, applyAfterWrite]);
 
   const publish = useCallback(async () => {
-    if (!backendAvailable || !content) return;
+    const current = contentRef.current;
+    if (!current || !backendAvailable || busyRef.current) return;
+    busyRef.current = true;
     setPublishing(true);
     setMessage(null);
     setError(null);
+    setErrorKind(null);
     try {
-      const dirty = snapshot(content) !== savedSnapshot;
+      const dirty = dirtySections.size > 0;
       if (dirty) {
-        applyDraft(await saveDraftContent(content));
+        applyAfterWrite(await saveDraftContent(current), current);
       }
-      applyDraft(await publishDraft());
-      setBackendAvailable(true);
+      const published = await publishDraft();
+      if (contentRef.current === current || !dirty) {
+        applyAfterWrite(published, current);
+      } else {
+        setMeta(published.meta);
+      }
       setMessage(
-        dirty ? "Сохранено в черновик и опубликовано" : "Успешно опубликован"
+        dirty ? "Сохранено и опубликовано на сайте" : "Опубликовано на сайте"
       );
     } catch (e) {
-      setBackendAvailable(false);
       setError(e instanceof Error ? e.message : "Ошибка публикации");
+      setErrorKind("save");
     } finally {
+      busyRef.current = false;
       setPublishing(false);
     }
-  }, [backendAvailable, content, savedSnapshot, applyDraft]);
+  }, [backendAvailable, dirtySections, applyAfterWrite]);
 
-  const clearMessage = useCallback(() => {
-    setMessage(null);
+  // Closing the tab or reloading must not silently drop unsaved edits.
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty]);
+
+  // Ctrl+S / Cmd+S saves the draft instead of opening the browser dialog.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (isDirty) void saveDraft();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isDirty, saveDraft]);
+
+  const clearMessage = useCallback(() => setMessage(null), []);
+  const clearError = useCallback(() => {
+    setError(null);
+    setErrorKind(null);
   }, []);
 
   const value = useMemo<ContentState>(
@@ -175,13 +260,16 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       saving,
       publishing,
       isDirty,
+      dirtySections,
       backendAvailable,
       message,
       error,
+      errorKind,
       saveDraft,
       publish,
       reload,
       clearMessage,
+      clearError,
     }),
     [
       content,
@@ -190,13 +278,16 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       saving,
       publishing,
       isDirty,
+      dirtySections,
       backendAvailable,
       message,
       error,
+      errorKind,
       saveDraft,
       publish,
       reload,
       clearMessage,
+      clearError,
     ]
   );
 

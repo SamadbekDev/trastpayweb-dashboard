@@ -542,7 +542,7 @@ export function TransfersSection() {
                       }
                     />
                     <TextField
-                      label="URL ссылки"
+                      label="Адрес ссылки"
                       value={step.href}
                       onChange={(href) =>
                         setTransfers({

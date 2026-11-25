@@ -83,7 +83,7 @@ function AudienceEditor({
               }
             />
             <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-              <DynamicField label="URL">
+              <DynamicField label="Ссылка">
                 <input
                   className="field text-sm"
                   value={link.href}
@@ -159,7 +159,7 @@ function AudienceEditor({
               }
             />
             <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-              <DynamicField label="PDF / URL">
+              <DynamicField label="PDF или ссылка">
                 <input
                   className="field text-sm"
                   value={card.href}

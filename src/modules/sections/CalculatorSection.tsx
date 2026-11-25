@@ -17,38 +17,38 @@ export function CalculatorSection() {
     <SectionFrame title="Калькулятор">
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <LocalizedInput
-          label="Result label"
+          label="Подпись результата"
           value={section.resultLabel}
           onChange={(resultLabel) => patch({ resultLabel })}
         />
         <LocalizedInput
-          label="Result note"
+          label="Примечание к результату"
           multiline
           value={section.resultNote}
           onChange={(resultNote) => patch({ resultNote })}
         />
         <LocalizedInput
-          label="Amount label"
+          label="Подпись суммы"
           value={section.amountLabel}
           onChange={(amountLabel) => patch({ amountLabel })}
         />
         <LocalizedInput
-          label="Term label"
+          label="Подпись срока"
           value={section.termLabel}
           onChange={(termLabel) => patch({ termLabel })}
         />
         <LocalizedInput
-          label="Primary CTA"
+          label="Текст основной кнопки"
           value={section.primaryCta}
           onChange={(primaryCta) => patch({ primaryCta })}
         />
         <LocalizedInput
-          label="Secondary CTA"
+          label="Текст второй кнопки"
           value={section.secondaryCta}
           onChange={(secondaryCta) => patch({ secondaryCta })}
         />
         <LocalizedInput
-          label="Disclaimer"
+          label="Сноска"
           multiline
           value={section.disclaimer}
           onChange={(disclaimer) => patch({ disclaimer })}
@@ -83,7 +83,7 @@ export function CalculatorSection() {
 
       <SectionImage
         className="mb-6 h-40"
-        label="Background image"
+        label="Фоновая картинка"
         src={section.backgroundImage}
         onChange={(backgroundImage) => patch({ backgroundImage })}
       />
@@ -98,7 +98,7 @@ export function CalculatorSection() {
             className="flex min-w-[160px] flex-col gap-2 rounded-lg bg-white p-2 ring-1 ring-slate-200"
           >
             <LocalizedInput
-              label="Tab"
+              label="Вкладка"
               value={tab.label}
               onChange={(label) =>
                 patch({
@@ -151,7 +151,7 @@ export function CalculatorSection() {
           >
             <div className="min-w-[240px] flex-1">
               <LocalizedInput
-                label="Toggle label"
+                label="Подпись переключателя"
                 value={toggle.label}
                 onChange={(label) =>
                   patch({

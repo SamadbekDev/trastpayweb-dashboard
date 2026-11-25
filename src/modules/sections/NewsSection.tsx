@@ -22,7 +22,7 @@ export function NewsSection() {
     <SectionFrame title={d(section.title) || "Новости"}>
       <div className="mb-4">
         <LocalizedInput
-          label="Section Title"
+          label="Заголовок блока"
           className="field text-xl font-bold"
           value={section.title}
           onChange={(title) => patch({ title })}
@@ -36,7 +36,7 @@ export function NewsSection() {
             className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200"
           >
             <LocalizedInput
-              label="Title"
+              label="Заголовок"
               multiline
               value={item.title}
               onChange={(title) =>
@@ -48,7 +48,7 @@ export function NewsSection() {
               }
             />
             <LocalizedInput
-              label="Category"
+              label="Категория"
               value={item.category}
               onChange={(category) =>
                 patch({
@@ -58,7 +58,7 @@ export function NewsSection() {
                 })
               }
             />
-            <DynamicField label="Date">
+            <DynamicField label="Дата">
               <input
                 className="field text-sm"
                 value={item.date}
@@ -72,7 +72,7 @@ export function NewsSection() {
                 }
               />
             </DynamicField>
-            <DynamicField label="URL">
+            <DynamicField label="Ссылка">
               <input
                 className="field text-sm"
                 value={item.href || ""}
@@ -140,22 +140,22 @@ export function NewsSection() {
       <div className="grid gap-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lg:grid-cols-2">
         <div className="space-y-3">
           <LocalizedInput
-            label="Promo title"
+            label="Заголовок промо"
             value={section.promo.title}
             onChange={(title) => patchPromo({ title })}
           />
           <LocalizedInput
-            label="Promo subtitle"
+            label="Подзаголовок промо"
             multiline
             value={section.promo.subtitle}
             onChange={(subtitle) => patchPromo({ subtitle })}
           />
           <LocalizedInput
-            label="CTA"
+            label="Текст кнопки"
             value={section.promo.ctaText}
             onChange={(ctaText) => patchPromo({ ctaText })}
           />
-          <DynamicField label="URL">
+          <DynamicField label="Ссылка">
             <input
               className="field"
               value={section.promo.href || ""}
@@ -165,7 +165,7 @@ export function NewsSection() {
         </div>
         <SectionImage
           className="min-h-[180px]"
-          label="Promo image"
+          label="Картинка промо"
           src={section.promo.image}
           onChange={(image) => patchPromo({ image })}
         />

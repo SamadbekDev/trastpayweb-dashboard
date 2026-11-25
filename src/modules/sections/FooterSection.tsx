@@ -30,28 +30,28 @@ export function FooterSection() {
       {tab === "general" && (
         <>
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <DynamicField label="Social label">
+        <DynamicField label="Подпись соцсетей">
           <input
             className="field"
             value={footer.socialLabel}
             onChange={(e) => patch({ socialLabel: e.target.value })}
           />
         </DynamicField>
-        <DynamicField label="Mobile title">
+        <DynamicField label="Заголовок (мобильная версия)">
           <input
             className="field"
             value={footer.mobileTitle}
             onChange={(e) => patch({ mobileTitle: e.target.value })}
           />
         </DynamicField>
-        <DynamicField label="Copyright">
+        <DynamicField label="Копирайт">
           <input
             className="field"
             value={footer.copyright}
             onChange={(e) => patch({ copyright: e.target.value })}
           />
         </DynamicField>
-        <DynamicField label="License">
+        <DynamicField label="Лицензия">
           <textarea
             className="field"
             rows={2}
@@ -70,7 +70,7 @@ export function FooterSection() {
             key={phone.id}
             className="grid gap-2 rounded-lg bg-white p-3 ring-1 ring-slate-200 sm:grid-cols-[1fr_1fr_auto]"
           >
-            <DynamicField label="Number">
+            <DynamicField label="Номер">
               <input
                 className="field text-sm"
                 value={phone.number}
@@ -83,7 +83,7 @@ export function FooterSection() {
                 }
               />
             </DynamicField>
-            <DynamicField label="Note">
+            <DynamicField label="Примечание">
               <input
                 className="field text-sm"
                 value={phone.note}
@@ -167,7 +167,7 @@ export function FooterSection() {
                 </button>
               ) : null}
             </div>
-            <DynamicField label="Label">
+            <DynamicField label="Подпись">
               <input
                 className="field text-sm"
                 value={item.label}
@@ -180,7 +180,7 @@ export function FooterSection() {
                 }
               />
             </DynamicField>
-            <DynamicField label="URL">
+            <DynamicField label="Ссылка">
               <input
                 className="field text-sm"
                 value={item.href}
@@ -235,7 +235,7 @@ export function FooterSection() {
             key={col.id}
             className="rounded-xl bg-white p-3 ring-1 ring-slate-200"
           >
-            <DynamicField label="Column title (optional)">
+            <DynamicField label="Заголовок колонки (необязательно)">
               <input
                 className="field mb-2 text-sm"
                 value={col.title || ""}
@@ -406,7 +406,7 @@ export function FooterSection() {
                   }
                 />
               </DynamicField>
-              <DynamicField label="Label">
+              <DynamicField label="Подпись">
                 <input
                   className="field text-sm"
                   value={item.label}

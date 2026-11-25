@@ -18,7 +18,7 @@ export function TrastpaySection() {
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-3">
           <LocalizedInput
-            label="Title"
+            label="Заголовок"
             className="field text-xl font-bold"
             value={section.title}
             onChange={(title) => patch({ title })}
@@ -63,11 +63,11 @@ export function TrastpaySection() {
             + Абзац
           </button>
           <LocalizedInput
-            label="CTA"
+            label="Текст кнопки"
             value={section.ctaText}
             onChange={(ctaText) => patch({ ctaText })}
           />
-          <DynamicField label="CTA URL">
+          <DynamicField label="Ссылка кнопки">
             <input
               className="field"
               value={section.ctaHref || ""}
@@ -78,11 +78,11 @@ export function TrastpaySection() {
         <div className="space-y-3">
           <SectionImage
             className="min-h-[280px]"
-            label="Trastpay image"
+            label="Картинка Trastpay"
             src={section.image}
             onChange={(image) => patch({ image })}
           />
-          <DynamicField label="Image URL">
+          <DynamicField label="Ссылка на картинку">
             <input
               className="field"
               value={section.image || ""}

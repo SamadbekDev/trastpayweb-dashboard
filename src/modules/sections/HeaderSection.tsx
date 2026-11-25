@@ -1,6 +1,7 @@
 "use client";
 
 import { useContent } from "@/modules/content";
+import { previewSrc } from "@/shared/site-url";
 import { DynamicField, SectionFrame, SectionImage } from "./primitives";
 
 /** Site-wide header — logo applies everywhere after publish. */
@@ -13,15 +14,15 @@ export function HeaderSection() {
   }
 
   return (
-    <SectionFrame title="Шапка (Header)">
+    <SectionFrame title="Шапка сайта">
       <div className="mb-4 grid gap-4 sm:grid-cols-[180px_1fr]">
         <div>
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-brand-blue">
-            DYNAMIC: Логотип
+          <p className="mb-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            Логотип
           </p>
           <SectionImage
-            className="h-[54px] w-[82.19px]"
-            label="Logo"
+            className="h-24 w-full"
+            label="Логотип"
             src={header.logo || ""}
             fit="contain"
             onChange={(logo) => patch({ logo })}
@@ -62,18 +63,18 @@ export function HeaderSection() {
         </div>
       </div>
 
-      <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-slate-600">
+      <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-slate-600 dark:bg-blue-500/10 dark:text-slate-300">
         Логотип из этой секции показывается на главной, во вкладах, картах,
         кредитах и на странице филиалов после Publish.
       </p>
 
-      <div className="mt-4 space-y-3 rounded-xl bg-white/60 px-4 py-3 ring-1 ring-slate-200">
+      <div className="mt-4 space-y-3 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
         <div className="flex min-h-[56px] flex-wrap items-center gap-4">
           {header.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <span className="flex h-[54px] w-[82.19px] flex-col items-start gap-[11px] p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element -- CMS preview of an arbitrary URL */}
               <img
-                src={header.logo}
+                src={previewSrc(header.logo)}
                 alt={header.logoText || "Logo"}
                 className="h-[22px] w-[50.19px] object-contain object-left"
               />

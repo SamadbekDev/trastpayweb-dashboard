@@ -140,8 +140,8 @@ export default function AuditPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          Аудит
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Журнал действий
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Кто что изменил и когда: контент, медиа, пользователи, вход в CMS.

@@ -84,30 +84,30 @@ export function CardDetailSection({ productId }: Props) {
           <>
         <Block title={t("depositBlockHero")}>
           <LocalizedInput
-            label="Hero title"
+            label="Заголовок баннера"
             className="field text-xl font-bold"
             value={details.heroTitle}
             onChange={(heroTitle) => patchDetails({ heroTitle })}
           />
           <LocalizedInput
-            label="Hero subtitle"
+            label="Подзаголовок баннера"
             multiline
             value={details.heroSubtitle}
             onChange={(heroSubtitle) => patchDetails({ heroSubtitle })}
           />
           <SectionImage
             className="h-40"
-            label="Hero image"
+            label="Картинка баннера"
             src={details.heroImage}
             onChange={(heroImage) => patchDetails({ heroImage })}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <LocalizedInput
-              label="Primary CTA"
+              label="Текст основной кнопки"
               value={details.heroPrimaryCta}
               onChange={(heroPrimaryCta) => patchDetails({ heroPrimaryCta })}
             />
-            <DynamicField label="Primary URL">
+            <DynamicField label="Ссылка основной кнопки">
               <input
                 className="field"
                 value={details.heroPrimaryHref}
@@ -179,7 +179,7 @@ export function CardDetailSection({ productId }: Props) {
                   })
                 }
               />
-              <DynamicField label="URL">
+              <DynamicField label="Ссылка">
                 <input
                   className="field text-sm"
                   value={item.href ?? ""}
@@ -227,7 +227,7 @@ export function CardDetailSection({ productId }: Props) {
               key={item.id}
               className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-2"
             >
-              <DynamicField label="Icon">
+              <DynamicField label="Иконка">
                 <input
                   className="field text-sm"
                   value={item.icon}
@@ -252,7 +252,7 @@ export function CardDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Label"
+                label="Подпись"
                 value={item.label}
                 onChange={(label) =>
                   patchDetails({
@@ -302,7 +302,7 @@ export function CardDetailSection({ productId }: Props) {
           <>
         <Block title="Как открыть карту">
           <LocalizedInput
-            label="Steps title"
+            label="Заголовок шагов"
             value={details.stepsTitle}
             onChange={(stepsTitle) => patchDetails({ stepsTitle })}
           />
@@ -350,7 +350,7 @@ export function CardDetailSection({ productId }: Props) {
 
         <Block title="Вам также подойдет">
           <LocalizedInput
-            label="Title"
+            label="Заголовок"
             value={details.suggestedTitle}
             onChange={(suggestedTitle) => patchDetails({ suggestedTitle })}
           />
@@ -366,45 +366,45 @@ export function CardDetailSection({ productId }: Props) {
                 onChange={(image) => patchSuggested(item.id, { image })}
               />
               <LocalizedInput
-                label="Title"
+                label="Заголовок"
                 value={item.title}
                 onChange={(title) => patchSuggested(item.id, { title })}
               />
               <div className="grid gap-2 sm:grid-cols-2">
                 <LocalizedInput
-                  label="Rate"
+                  label="Ставка"
                   value={item.rate}
                   onChange={(rate) => patchSuggested(item.id, { rate })}
                 />
                 <LocalizedInput
-                  label="Rate label"
+                  label="Подпись ставки"
                   value={item.rateLabel}
                   onChange={(rateLabel) => patchSuggested(item.id, { rateLabel })}
                 />
                 <LocalizedInput
-                  label="Amount"
+                  label="Сумма"
                   value={item.amount}
                   onChange={(amount) => patchSuggested(item.id, { amount })}
                 />
                 <LocalizedInput
-                  label="Amount label"
+                  label="Подпись суммы"
                   value={item.amountLabel}
                   onChange={(amountLabel) =>
                     patchSuggested(item.id, { amountLabel })
                   }
                 />
                 <LocalizedInput
-                  label="Term"
+                  label="Срок"
                   value={item.term}
                   onChange={(term) => patchSuggested(item.id, { term })}
                 />
                 <LocalizedInput
-                  label="Term label"
+                  label="Подпись срока"
                   value={item.termLabel}
                   onChange={(termLabel) => patchSuggested(item.id, { termLabel })}
                 />
               </div>
-              <DynamicField label="URL">
+              <DynamicField label="Ссылка">
                 <input
                   className="field text-sm"
                   value={item.primaryHref || ""}
@@ -434,7 +434,7 @@ export function CardDetailSection({ productId }: Props) {
           <>
         <Block title="Виртуальная карта">
           <LocalizedInput
-            label="Title"
+            label="Заголовок"
             multiline
             value={details.virtualOnline.title}
             onChange={(title) =>
@@ -444,7 +444,7 @@ export function CardDetailSection({ productId }: Props) {
             }
           />
           <LocalizedInput
-            label="Subtitle"
+            label="Подзаголовок"
             multiline
             value={details.virtualOnline.subtitle}
             onChange={(subtitle) =>
@@ -455,7 +455,7 @@ export function CardDetailSection({ productId }: Props) {
           />
           <SectionImage
             className="h-28 w-40"
-            label="Image"
+            label="Картинка"
             src={details.virtualOnline.image}
             onChange={(image) =>
               patchDetails({
@@ -465,7 +465,7 @@ export function CardDetailSection({ productId }: Props) {
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <LocalizedInput
-              label="CTA"
+              label="Текст кнопки"
               value={details.virtualOnline.ctaText}
               onChange={(ctaText) =>
                 patchDetails({
@@ -473,7 +473,7 @@ export function CardDetailSection({ productId }: Props) {
                 })
               }
             />
-            <DynamicField label="CTA URL">
+            <DynamicField label="Ссылка кнопки">
               <input
                 className="field"
                 value={details.virtualOnline.ctaHref ?? ""}
@@ -496,16 +496,16 @@ export function CardDetailSection({ productId }: Props) {
           <>
         <Block title={t("depositBlockOffices")}>
           <LocalizedInput
-            label="Title"
+            label="Заголовок"
             value={details.officesTitle ?? fromPlain("")}
             onChange={(officesTitle) => patchDetails({ officesTitle })}
           />
           <LocalizedInput
-            label="City"
+            label="Город"
             value={details.city ?? fromPlain("")}
             onChange={(city) => patchDetails({ city })}
           />
-          <DynamicField label="Map embed URL">
+          <DynamicField label="Ссылка на карту (embed)">
             <input
               className="field"
               value={details.mapEmbedUrl ?? ""}
@@ -600,12 +600,12 @@ export function CardDetailSection({ productId }: Props) {
 
         <Block title={t("depositBlockFaq")}>
           <LocalizedInput
-            label="Title"
+            label="Заголовок"
             value={details.faqTitle}
             onChange={(faqTitle) => patchDetails({ faqTitle })}
           />
           <LocalizedInput
-            label="More text"
+            label="Текст «Подробнее»"
             value={details.faqMoreText}
             onChange={(faqMoreText) => patchDetails({ faqMoreText })}
           />
@@ -623,7 +623,7 @@ export function CardDetailSection({ productId }: Props) {
                 }
               />
               <LocalizedInput
-                label="Answer"
+                label="Ответ"
                 multiline
                 value={item.answer}
                 onChange={(answer) =>
@@ -687,7 +687,7 @@ function StepFields({
   return (
     <div className="space-y-2 rounded-lg bg-slate-50 p-3">
       <div className="grid gap-2 sm:grid-cols-2">
-        <DynamicField label="Number">
+        <DynamicField label="Номер">
           <input
             className="field text-sm"
             value={item.number}
@@ -701,17 +701,17 @@ function StepFields({
         />
       </div>
       <LocalizedInput
-        label="Description"
+        label="Описание"
         multiline
         value={item.description}
         onChange={(description) => onChange({ ...item, description })}
       />
       <LocalizedInput
-        label="Link text"
+        label="Текст ссылки"
         value={item.linkText}
         onChange={(linkText) => onChange({ ...item, linkText })}
       />
-      <DynamicField label="URL">
+      <DynamicField label="Ссылка">
         <input
           className="field text-sm"
           value={item.href ?? ""}
@@ -744,12 +744,12 @@ function OfficeFields({
         onChange={(name) => onChange({ ...item, name })}
       />
       <LocalizedInput
-        label="Address"
+        label="Адрес"
         value={item.address}
         onChange={(address) => onChange({ ...item, address })}
       />
       <LocalizedInput
-        label="Hours"
+        label="Часы работы"
         value={item.hours}
         onChange={(hours) => onChange({ ...item, hours })}
       />

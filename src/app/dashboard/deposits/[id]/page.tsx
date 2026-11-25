@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PageHeader } from "@/modules/shell/PageHeader";
 import { useContentState, useDisplayL } from "@/modules/content";
 import {
   DepositDetailSection,
@@ -24,7 +25,7 @@ export default function DepositDetailPage({
 
   if (!product) {
     return (
-      <div className="mx-auto max-w-6xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div className="mx-auto max-w-6xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
         Вклад не найден.{" "}
         <Link href="/dashboard/deposits" className="font-semibold underline">
           К списку вкладов
@@ -35,20 +36,13 @@ export default function DepositDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <div>
-        <Link
-          href="/dashboard/deposits"
-          className="text-xs font-semibold uppercase tracking-wide text-brand-blue"
-        >
-          ← Вклады
-        </Link>
-        <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Страница вклада
-        </p>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-          {d(product.title) || params.id}
-        </h2>
-      </div>
+      <PageHeader
+        back={{ href: "/dashboard/deposits", label: "Вклады" }}
+        title={d(product.title) || params.id}
+        description="Страница вклада: всё, что видит клиент, открыв этот продукт."
+        section="deposits"
+        sitePath={`/vklady/${encodeURIComponent(params.id)}`}
+      />
       <DepositDetailSection productId={params.id} />
     </div>
   );

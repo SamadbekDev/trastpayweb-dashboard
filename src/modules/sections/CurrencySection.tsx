@@ -18,37 +18,37 @@ export function CurrencySection() {
     <SectionFrame title={d(section.title) || "Курс валют"}>
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <LocalizedInput
-          label="Title"
+          label="Заголовок"
           className="field text-xl font-bold"
           value={section.title}
           onChange={(title) => patch({ title })}
         />
         <LocalizedInput
-          label="See all"
+          label="Текст «Смотреть все»"
           value={section.seeAllText}
           onChange={(seeAllText) => patch({ seeAllText })}
         />
         <LocalizedInput
-          label="Have label"
+          label="Подпись «У меня есть»"
           value={section.haveLabel}
           onChange={(haveLabel) => patch({ haveLabel })}
         />
         <LocalizedInput
-          label="Want label"
+          label="Подпись «Хочу получить»"
           value={section.wantLabel}
           onChange={(wantLabel) => patch({ wantLabel })}
         />
         <LocalizedInput
-          label="Amount label"
+          label="Подпись суммы"
           value={section.amountLabel}
           onChange={(amountLabel) => patch({ amountLabel })}
         />
         <LocalizedInput
-          label="Currency label"
+          label="Подпись валюты"
           value={section.currencyLabel}
           onChange={(currencyLabel) => patch({ currencyLabel })}
         />
-        <DynamicField label="See all URL">
+        <DynamicField label="Ссылка «Смотреть все»">
           <input
             className="field"
             value={section.seeAllHref || ""}
@@ -56,14 +56,14 @@ export function CurrencySection() {
           />
         </DynamicField>
         <div className="grid grid-cols-2 gap-2">
-          <DynamicField label="Default from">
+          <DynamicField label="Валюта «откуда» по умолчанию">
             <input
               className="field"
               value={section.defaultFrom}
               onChange={(e) => patch({ defaultFrom: e.target.value })}
             />
           </DynamicField>
-          <DynamicField label="Default to">
+          <DynamicField label="Валюта «куда» по умолчанию">
             <input
               className="field"
               value={section.defaultTo}
@@ -85,7 +85,7 @@ export function CurrencySection() {
             <div className="flex gap-3">
               <SectionImage
                 className="h-12 w-12 shrink-0"
-                label="Flag"
+                label="Флаг"
                 src={row.flag}
                 onChange={(flag) =>
                   patch({
@@ -96,7 +96,7 @@ export function CurrencySection() {
                 }
               />
               <div className="grid flex-1 gap-2 sm:grid-cols-2">
-                <DynamicField label="Code">
+                <DynamicField label="Код">
                   <input
                     className="field text-sm"
                     value={row.code}
@@ -109,7 +109,7 @@ export function CurrencySection() {
                     }
                   />
                 </DynamicField>
-                <DynamicField label="Rate">
+                <DynamicField label="Ставка">
                   <input
                     type="number"
                     step="any"
@@ -129,7 +129,7 @@ export function CurrencySection() {
               </div>
             </div>
             <LocalizedInput
-              label="Name"
+              label="Название"
               value={row.name}
               onChange={(name) =>
                 patch({

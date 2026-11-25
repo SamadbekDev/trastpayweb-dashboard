@@ -1,38 +1,37 @@
 "use client";
 
-import { useI18n } from "@/i18n/useI18n";
-import { SECTION_LABELS_BY_LANG } from "@/i18n/sectionLabels";
-import { SECTION_REGISTRY } from "./registry";
-import { SectionBar, SectionFrame } from "./primitives";
+import { SectionBar } from "./primitives";
 
-/**
- * Stable empty wireframes — used while loading and when backend is offline.
- * Keeps layout from collapsing / throwing when there is no content.
- */
+/** Loading placeholder shown until the draft is loaded. */
 export function EmptySectionsSkeleton() {
-  const { lang } = useI18n();
-
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      {SECTION_REGISTRY.map(({ key, editable }) => (
-        <SectionFrame
-          key={key}
-          title={SECTION_LABELS_BY_LANG[lang][key]}
-          locked={!editable}
+    <div
+      className="mx-auto max-w-6xl animate-pulse space-y-6"
+      aria-busy="true"
+      aria-label="Загрузка…"
+    >
+      <div className="space-y-2">
+        <SectionBar className="h-3 w-32" />
+        <SectionBar className="h-7 w-64" />
+        <SectionBar className="h-4 w-96 max-w-full" />
+      </div>
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-950"
         >
-          <div className="grid min-h-[300px] gap-4 lg:grid-cols-2">
+          <div className="grid min-h-[240px] gap-6 lg:grid-cols-2">
             <div className="space-y-3">
-              <SectionBar className="h-5 w-48" />
-              <SectionBar className="h-4 w-full" />
-              <SectionBar className="h-4 w-64" />
-              <SectionBar className="h-10 w-40 rounded-lg" />
-            </div>
-            <div className="space-y-3">
-              <SectionBar className="h-40 w-full rounded-xl" />
+              <SectionBar className="h-4 w-40" />
+              <SectionBar className="h-10 w-full rounded-lg" />
               <SectionBar className="h-4 w-32" />
+              <SectionBar className="h-10 w-full rounded-lg" />
+              <SectionBar className="h-4 w-36" />
+              <SectionBar className="h-20 w-full rounded-lg" />
             </div>
+            <SectionBar className="h-full min-h-[200px] w-full rounded-xl" />
           </div>
-        </SectionFrame>
+        </div>
       ))}
     </div>
   );

@@ -2,30 +2,39 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useI18n } from "@/i18n/useI18n";
 import { useContentState } from "@/modules/content";
 import { EmptySectionsSkeleton } from "@/modules/sections/EmptySectionsSkeleton";
 import { DashboardNav } from "./DashboardNav";
 import { DraftToolbar } from "./DraftToolbar";
+import { Icon } from "./icons";
 import { Toast } from "./Toast";
 
 const TOAST_MS = 3000;
 
+/** Pages that do not edit site content and work without the draft. */
+const STANDALONE_PAGES = ["/dashboard/admins", "/dashboard/audit"];
+
 /**
  * CMS chrome: left nav + toolbar + content area.
- * Renders a stable empty skeleton until client is mounted and draft is ready.
+ * Renders a loading skeleton until the client is mounted and the draft is ready.
  */
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const { t } = useI18n();
   const { status } = useSession();
   const {
     content,
     loading,
     message,
     error,
+    errorKind,
     backendAvailable,
     reload,
     clearMessage,
+    clearError,
   } = useContentState();
 
   // Avoid SSR/client markup mismatch from session + localStorage-driven UI.
@@ -48,24 +57,54 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(id);
   }, [message, clearMessage]);
 
-  // Close sidebar on route change (mobile)
+  // Close the mobile sidebar after navigating.
   useEffect(() => {
     setSidebarOpen(false);
-  }, [router]);
+  }, [pathname]);
 
-  const showEmptySkeleton =
-    !mounted ||
-    status !== "authenticated" ||
-    loading ||
-    !backendAvailable ||
-    !content;
+  const standalone = STANDALONE_PAGES.some((p) => pathname.startsWith(p));
+  const ready =
+    mounted && status === "authenticated" && !loading && Boolean(content);
+  const loadFailed = ready && !backendAvailable && errorKind === "load";
+
+  let body: React.ReactNode;
+  if (standalone && mounted && status === "authenticated") {
+    body = children;
+  } else if (loadFailed && status === "authenticated") {
+    body = (
+      <div className="mx-auto mt-16 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10">
+          <Icon name="alert" size={24} />
+        </span>
+        <h2 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
+          {t("loadFailedTitle")}
+        </h2>
+        <p className="mt-2 text-sm text-slate-500">{t("loadFailedText")}</p>
+        {error ? (
+          <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-900">
+            {error}
+          </p>
+        ) : null}
+        <button
+          type="button"
+          className="btn-primary mt-6"
+          onClick={() => void reload()}
+        >
+          {t("retry")}
+        </button>
+      </div>
+    );
+  } else if (!ready || !backendAvailable) {
+    body = <EmptySectionsSkeleton />;
+  } else {
+    body = children;
+  }
 
   return (
     <div className="flex h-screen overflow-hidden">
-      {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-20 bg-slate-900/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden
         />
@@ -76,21 +115,25 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <DraftToolbar onMenuToggle={() => setSidebarOpen((v) => !v)} />
 
-        {mounted && error ? (
-          <div className="flex shrink-0 items-center justify-between gap-3 bg-red-50 px-6 py-2 text-sm text-red-700">
-            <span>{error}</span>
+        {mounted && error && errorKind === "save" ? (
+          <div
+            role="alert"
+            className="flex shrink-0 items-start gap-3 border-b border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800 sm:px-6 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+          >
+            <Icon name="alert" className="mt-0.5" />
+            <span className="min-w-0 flex-1">{error}</span>
             <button
               type="button"
-              className="rounded-md bg-white px-3 py-1 text-xs font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50"
-              onClick={() => void reload()}
+              className="shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-500/20"
+              onClick={clearError}
             >
-              Повторить
+              {t("dismiss")}
             </button>
           </div>
         ) : null}
 
-        <main className="min-h-0 flex-1 overflow-y-auto bg-[#eceff3] p-4 sm:p-6 dark:bg-slate-900">
-          {showEmptySkeleton ? <EmptySectionsSkeleton /> : children}
+        <main className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8 dark:bg-slate-900">
+          {body}
         </main>
       </div>
 

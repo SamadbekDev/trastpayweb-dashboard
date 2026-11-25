@@ -102,7 +102,7 @@ export function DepositDetailSection({ productId }: Props) {
               value={details.heroPrimaryCta}
               onChange={(heroPrimaryCta) => patchDetails({ heroPrimaryCta })}
             />
-            <DynamicField label="URL основной кнопки">
+            <DynamicField label="Ссылка основной кнопки">
               <input
                 className="field"
                 value={details.heroPrimaryHref ?? ""}
@@ -118,7 +118,7 @@ export function DepositDetailSection({ productId }: Props) {
                 patchDetails({ heroSecondaryCta })
               }
             />
-            <DynamicField label="URL второй кнопки">
+            <DynamicField label="Ссылка второй кнопки">
               <input
                 className="field"
                 value={details.heroSecondaryHref ?? ""}
@@ -305,7 +305,7 @@ export function DepositDetailSection({ productId }: Props) {
                 }
               />
               <div className="grid gap-2 sm:grid-cols-2">
-                <DynamicField label="URL доп. текста">
+                <DynamicField label="Ссылка доп. текста">
                   <input
                     className="field text-sm"
                     value={item.extraHref ?? ""}
@@ -415,7 +415,7 @@ export function DepositDetailSection({ productId }: Props) {
             value={details.stepsCta ?? emptyL()}
             onChange={(stepsCta) => patchDetails({ stepsCta })}
           />
-          <DynamicField label="URL кнопки">
+          <DynamicField label="Ссылка кнопки">
             <input
               className="field"
               value={details.stepsCtaHref ?? ""}
@@ -484,7 +484,7 @@ export function DepositDetailSection({ productId }: Props) {
                   })
                 }
               />
-              <DynamicField label="URL ссылки">
+              <DynamicField label="Адрес ссылки">
                 <input
                   className="field text-sm"
                   value={item.href ?? ""}
@@ -914,7 +914,7 @@ export function DepositDetailSection({ productId }: Props) {
                   })
                 }
               />
-              <DynamicField label="URL файла">
+              <DynamicField label="Ссылка на файл">
                 <input
                   className="field text-sm"
                   value={item.href ?? ""}
@@ -981,7 +981,7 @@ export function DepositDetailSection({ productId }: Props) {
             value={details.city}
             onChange={(city) => patchDetails({ city })}
           />
-          <DynamicField label="Map embed URL">
+          <DynamicField label="Ссылка на карту (embed)">
             <input
               className="field"
               value={details.mapEmbedUrl}

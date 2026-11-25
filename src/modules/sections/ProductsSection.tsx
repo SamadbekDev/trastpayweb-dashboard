@@ -18,7 +18,7 @@ export function ProductsSection() {
     <SectionFrame title={d(section.title) || "Продукты"}>
       <div className="mb-4">
         <LocalizedInput
-          label="Section Title"
+          label="Заголовок блока"
           className="field text-xl font-bold"
           value={section.title}
           onChange={(title) => patch({ title })}
@@ -43,7 +43,7 @@ export function ProductsSection() {
               }
             />
             <LocalizedInput
-              label="Label"
+              label="Подпись"
               value={item.label}
               onChange={(label) =>
                 patch({
@@ -53,7 +53,7 @@ export function ProductsSection() {
                 })
               }
             />
-            <DynamicField label="URL">
+            <DynamicField label="Ссылка">
               <input
                 className="field text-sm"
                 value={item.href || ""}

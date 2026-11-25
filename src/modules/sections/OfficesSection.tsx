@@ -53,7 +53,7 @@ export function OfficesSection() {
           value={section.defaultCity}
           onChange={(defaultCity) => patch({ defaultCity })}
         />
-        <DynamicField label="Map embed URL (fallback)">
+        <DynamicField label="Ссылка на карту (запасная)">
           <input
             className="field"
             value={section.mapEmbedUrl || ""}

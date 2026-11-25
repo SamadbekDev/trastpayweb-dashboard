@@ -48,23 +48,23 @@ export function HeroSection() {
       <div className="grid min-h-[340px] gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="flex flex-col justify-center gap-4">
           <LocalizedInput
-            label="Headline"
+            label="Заголовок"
             className="field text-lg font-semibold"
             value={hero.title}
             onChange={(title) => patch({ title })}
           />
           <LocalizedInput
-            label="Subtitle"
+            label="Подзаголовок"
             value={hero.subtitle}
             onChange={(subtitle) => patch({ subtitle })}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <LocalizedInput
-              label="Button Text"
+              label="Текст кнопки"
               value={hero.buttonText}
               onChange={(buttonText) => patch({ buttonText })}
             />
-            <DynamicField label="Button URL">
+            <DynamicField label="Ссылка кнопки">
               <input
                 className="field"
                 value={hero.buttonHref ?? ""}
@@ -72,7 +72,7 @@ export function HeroSection() {
               />
             </DynamicField>
           </div>
-          <DynamicField label="Background (solid or gradient)">
+          <DynamicField label="Фон (цвет или градиент)">
             <div className="space-y-3">
               <div className={`grid gap-3 ${to ? "sm:grid-cols-2" : ""}`}>
                 <ColorPicker
@@ -82,7 +82,7 @@ export function HeroSection() {
                 />
                 {to ? (
                   <ColorPicker
-                    label="To"
+                    label="Куда"
                     value={to}
                     onChange={(next) => setBackground(from, next)}
                   />
@@ -100,11 +100,11 @@ export function HeroSection() {
         <div className="flex flex-col gap-3">
           <SectionImage
             className="min-h-[220px] flex-1"
-            label="Hero Image"
+            label="Картинка баннера"
             src={hero.image}
             onChange={(image) => patch({ image })}
           />
-          <DynamicField label="Image URL">
+          <DynamicField label="Ссылка на картинку">
             <input
               className="field"
               value={hero.image || ""}
@@ -115,11 +115,11 @@ export function HeroSection() {
             className="min-h-[160px]"
             kind="video"
             fit="cover"
-            label="Hero Video (mp4/webm, вместо картинки)"
+            label="Видео баннера (mp4/webm, вместо картинки)"
             src={hero.video}
             onChange={(video) => patch({ video })}
           />
-          <DynamicField label="Video URL">
+          <DynamicField label="Ссылка на видео">
             <input
               className="field"
               value={hero.video || ""}
@@ -144,29 +144,29 @@ export function HeroSection() {
                 Card {index + 1}
               </p>
               <LocalizedInput
-                label="Title"
+                label="Заголовок"
                 value={card.title}
                 onChange={(title) => updateSideCard(card.id, { title })}
               />
               <LocalizedInput
-                label="Subtitle"
+                label="Подзаголовок"
                 multiline
                 value={card.subtitle || emptyL()}
                 onChange={(subtitle) => updateSideCard(card.id, { subtitle })}
               />
               <LocalizedInput
-                label="Button"
+                label="Кнопка"
                 value={card.buttonText || emptyL()}
                 onChange={(buttonText) =>
                   updateSideCard(card.id, { buttonText })
                 }
               />
               <LocalizedInput
-                label="Badge"
+                label="Бейдж"
                 value={card.badge || emptyL()}
                 onChange={(badge) => updateSideCard(card.id, { badge })}
               />
-              <DynamicField label="Button URL">
+              <DynamicField label="Ссылка кнопки">
                 <input
                   className="field text-sm"
                   value={card.buttonHref || ""}
@@ -177,7 +177,7 @@ export function HeroSection() {
               </DynamicField>
               <SectionImage
                 className="h-28 w-40"
-                label="Card image"
+                label="Картинка карты"
                 src={card.image}
                 onChange={(image) => updateSideCard(card.id, { image })}
               />

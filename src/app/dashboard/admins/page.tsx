@@ -158,8 +158,8 @@ export default function AdminsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          Админы
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Администраторы
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Создавайте админов с временным паролем. При первом входе им нужно
@@ -269,7 +269,7 @@ export default function AdminsPage() {
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold dark:bg-slate-800">
-                          {user.role}
+                          {user.role === "super_admin" ? "Суперадмин" : "Редактор"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">

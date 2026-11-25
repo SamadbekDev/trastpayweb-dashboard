@@ -264,12 +264,12 @@ export function CreditDetailSection({ productId }: { productId: string }) {
       {isMicro && (
         <div className="mb-6 grid gap-3 md:grid-cols-2">
           <LocalizedInput
-            label="Callout — заголовок"
+            label="Выноска — заголовок"
             value={page.calloutTitle ?? fromPlain("")}
             onChange={(calloutTitle) => save({ ...page, calloutTitle })}
           />
           <LocalizedInput
-            label="Callout — текст"
+            label="Выноска — текст"
             multiline
             value={page.calloutText ?? fromPlain("")}
             onChange={(calloutText) => save({ ...page, calloutText })}

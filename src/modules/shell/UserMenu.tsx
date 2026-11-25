@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { useI18n } from "@/i18n/useI18n";
+import { useContentState } from "@/modules/content";
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -33,6 +34,7 @@ function LogoutIcon() {
 export function UserMenu() {
   const { t } = useI18n();
   const { data: session, status } = useSession();
+  const { isDirty } = useContentState();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -42,6 +44,8 @@ export function UserMenu() {
     ? (session?.user?.name ?? session?.user?.email ?? "Admin")
     : "Admin";
   const role = ready ? (session?.user?.role ?? "admin") : "admin";
+  const roleLabel =
+    role === "super_admin" ? t("roleSuperAdmin") : t("roleAdmin");
   const initials = getInitials(displayName);
 
   useEffect(() => {
@@ -61,10 +65,10 @@ export function UserMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-300 text-xs font-bold uppercase text-white dark:bg-slate-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-blue/10 text-xs font-bold uppercase text-brand-blue dark:bg-blue-500/20 dark:text-blue-300">
           {initials}
         </span>
-        <span className="hidden max-w-[160px] truncate text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 sm:block">
+        <span className="hidden max-w-[180px] truncate text-sm font-medium text-slate-700 dark:text-slate-200 2xl:block">
           {displayName}
         </span>
       </button>
@@ -72,7 +76,7 @@ export function UserMenu() {
       {open ? (
         <div className="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
           <div className="flex justify-center border-b border-slate-100 px-4 py-5 dark:border-slate-800">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-300 text-lg font-bold uppercase text-white dark:bg-slate-600">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-blue/10 text-lg font-bold uppercase text-brand-blue dark:bg-blue-500/20 dark:text-blue-300">
               {initials}
             </span>
           </div>
@@ -80,14 +84,17 @@ export function UserMenu() {
             <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
               {displayName}
             </p>
-            <p className="truncate text-xs capitalize text-slate-500 dark:text-slate-400">
-              {role}
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {roleLabel}
             </p>
           </div>
           <button
             type="button"
             className="flex w-full items-center gap-3 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-            onClick={() => signOut({ callbackUrl: "/login" })}
+            onClick={() => {
+              if (isDirty && !window.confirm(t("leaveUnsaved"))) return;
+              void signOut({ callbackUrl: "/login" });
+            }}
           >
             <LogoutIcon />
             {t("logout")}

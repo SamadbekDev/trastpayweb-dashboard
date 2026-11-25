@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type DragEvent, type ReactNode } from "react";
 import { redirectToLoginOnUnauthorized } from "@/modules/auth/unauthorized";
+import { previewSrc } from "@/shared/site-url";
 
 type Props = {
   title: string;
@@ -10,7 +11,7 @@ type Props = {
   className?: string;
 };
 
-/** Uniform section shell — fixed min-height so all blocks share the same rhythm */
+/** Uniform section card — every editor block shares the same look. */
 export function SectionFrame({
   title,
   locked = false,
@@ -19,26 +20,19 @@ export function SectionFrame({
 }: Props) {
   return (
     <section
-      className={`relative min-h-[420px] overflow-x-auto rounded-2xl border border-dashed border-slate-300 bg-[#f3f4f6] dark:border-slate-700 dark:bg-slate-800 p-6 ${
+      className={`relative overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-950 ${
         locked ? "opacity-70" : ""
       } ${className}`}
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-slate-300" />
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            {title}
-          </h2>
-        </div>
+      <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          {title}
+        </h2>
         {locked ? (
-          <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-600">
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
             Заблокировано
           </span>
-        ) : (
-          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-brand-blue">
-            DYNAMIC
-          </span>
-        )}
+        ) : null}
       </div>
       <div className={locked ? "pointer-events-none select-none" : ""}>
         {children}
@@ -49,7 +43,7 @@ export function SectionFrame({
 
 export function SectionBar({ className = "" }: { className?: string }) {
   return (
-    <div className={`rounded bg-slate-300/80 dark:bg-slate-600/70 ${className}`} />
+    <div className={`rounded bg-slate-200 dark:bg-slate-700/70 ${className}`} />
   );
 }
 
@@ -124,7 +118,7 @@ export function SectionImage({
         } ${
           dragOver
             ? "border-brand-blue bg-blue-50"
-            : "border-slate-400 bg-slate-200/80 dark:border-slate-600 dark:bg-slate-700/50"
+            : "border-slate-300 bg-slate-50 hover:border-brand-blue hover:bg-blue-50/40 dark:border-slate-600 dark:bg-slate-800/60"
         } ${className}`}
         onDragOver={
           interactive
@@ -139,7 +133,7 @@ export function SectionImage({
       >
         {src && kind === "video" ? (
           <video
-            src={src}
+            src={previewSrc(src)}
             muted
             loop
             autoPlay
@@ -151,7 +145,7 @@ export function SectionImage({
         ) : src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={src}
+            src={previewSrc(src)}
             alt=""
             className={`absolute inset-0 h-full w-full ${
               fit === "cover" ? "object-cover" : "object-contain"
@@ -179,7 +173,7 @@ export function SectionImage({
             ) : null}
             {interactive ? (
               <span className="mt-1 text-[10px] text-slate-400">
-                Drop или клик
+                Перетащите файл или нажмите
               </span>
             ) : null}
           </>
@@ -219,9 +213,9 @@ export function DynamicField({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-blue-200/80 bg-white/90 p-2 shadow-sm dark:border-blue-400/30 dark:bg-slate-900/60">
-      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-brand-blue dark:text-blue-300">
-        DYNAMIC: {label}
+    <div>
+      <p className="mb-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+        {label}
       </p>
       {children}
     </div>
@@ -246,10 +240,10 @@ export function SectionTabs<T extends string>({
           key={t.id}
           type="button"
           onClick={() => onChange(t.id)}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
             active === t.id
-              ? "bg-brand-blue text-white"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              ? "bg-brand-blue text-white shadow-sm"
+              : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
           }`}
         >
           {t.label}

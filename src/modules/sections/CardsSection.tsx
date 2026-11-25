@@ -105,7 +105,7 @@ export function CardsSection() {
         <>
       <div className="mb-4">
         <LocalizedInput
-          label="Section Title"
+          label="Заголовок блока"
           className="field text-xl font-bold"
           value={section.title}
           onChange={(title) => patch({ title })}
@@ -122,7 +122,7 @@ export function CardsSection() {
             className="flex min-w-[180px] flex-col gap-2 rounded-lg bg-white p-2 ring-1 ring-slate-200"
           >
             <LocalizedInput
-              label="Tab"
+              label="Вкладка"
               value={tab.label}
               onChange={(label) =>
                 patch({
@@ -132,7 +132,7 @@ export function CardsSection() {
                 })
               }
             />
-            <DynamicField label="Filter">
+            <DynamicField label="Фильтр">
               <select
                 className="field text-sm"
                 value={tab.filter}
@@ -211,7 +211,7 @@ export function CardsSection() {
               Группа {index + 1} · id: {group.id}
             </p>
             <LocalizedInput
-              label="Title"
+              label="Заголовок"
               value={group.title}
               onChange={(title) =>
                 patch({
@@ -222,7 +222,7 @@ export function CardsSection() {
               }
             />
             <LocalizedInput
-              label="Badge"
+              label="Бейдж"
               value={group.badge}
               onChange={(badge) =>
                 patch({
@@ -309,13 +309,13 @@ export function CardsSection() {
               </select>
             </DynamicField>
             <LocalizedInput
-              label="Title"
+              label="Заголовок"
               className="field font-semibold"
               value={item.title}
               onChange={(title) => updateProduct(item.id, { title })}
             />
             <LocalizedInput
-              label="Description"
+              label="Описание"
               multiline
               value={item.description}
               onChange={(description) =>
@@ -324,44 +324,44 @@ export function CardsSection() {
             />
             <div className="grid gap-2 sm:grid-cols-2">
               <LocalizedInput
-                label="Rate"
+                label="Ставка"
                 value={item.rate}
                 onChange={(rate) => updateProduct(item.id, { rate })}
               />
               <LocalizedInput
-                label="Rate label"
+                label="Подпись ставки"
                 value={item.rateLabel}
                 onChange={(rateLabel) => updateProduct(item.id, { rateLabel })}
               />
               <LocalizedInput
-                label="Amount"
+                label="Сумма"
                 value={item.amount}
                 onChange={(amount) => updateProduct(item.id, { amount })}
               />
               <LocalizedInput
-                label="Amount label"
+                label="Подпись суммы"
                 value={item.amountLabel}
                 onChange={(amountLabel) =>
                   updateProduct(item.id, { amountLabel })
                 }
               />
               <LocalizedInput
-                label="Term"
+                label="Срок"
                 value={item.term}
                 onChange={(term) => updateProduct(item.id, { term })}
               />
               <LocalizedInput
-                label="Term label"
+                label="Подпись срока"
                 value={item.termLabel}
                 onChange={(termLabel) => updateProduct(item.id, { termLabel })}
               />
             </div>
             <LocalizedInput
-              label="Primary CTA"
+              label="Текст основной кнопки"
               value={item.primaryCta}
               onChange={(primaryCta) => updateProduct(item.id, { primaryCta })}
             />
-            <DynamicField label="Primary URL">
+            <DynamicField label="Ссылка основной кнопки">
               <input
                 className="field text-sm"
                 value={item.primaryHref || ""}
@@ -371,13 +371,13 @@ export function CardsSection() {
               />
             </DynamicField>
             <LocalizedInput
-              label="Secondary CTA"
+              label="Текст второй кнопки"
               value={item.secondaryCta}
               onChange={(secondaryCta) =>
                 updateProduct(item.id, { secondaryCta })
               }
             />
-            <DynamicField label="Secondary URL">
+            <DynamicField label="Ссылка второй кнопки">
               <input
                 className="field text-sm"
                 value={item.secondaryHref || ""}

@@ -46,8 +46,8 @@ export function LocalizedInput({
     <div className="w-full">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         {label ? (
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-blue dark:text-blue-300">
-            DYNAMIC: {label}
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            {label}
           </p>
         ) : (
           <span />

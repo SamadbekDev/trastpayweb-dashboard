@@ -18,7 +18,7 @@ export function OffersSection() {
     <SectionFrame title={d(section.title) || "Предложения"}>
       <div className="mb-4">
         <LocalizedInput
-          label="Section Title"
+          label="Заголовок блока"
           className="field text-xl font-bold"
           value={section.title}
           onChange={(title) => patch({ title })}
@@ -43,7 +43,7 @@ export function OffersSection() {
               }
             />
             <LocalizedInput
-              label="Tag"
+              label="Тег"
               value={slide.tag}
               onChange={(tag) =>
                 patch({
@@ -54,7 +54,7 @@ export function OffersSection() {
               }
             />
             <LocalizedInput
-              label="Title"
+              label="Заголовок"
               className="field font-semibold"
               multiline
               value={slide.title}
@@ -67,7 +67,7 @@ export function OffersSection() {
               }
             />
             <LocalizedInput
-              label="CTA"
+              label="Текст кнопки"
               value={slide.ctaText}
               onChange={(ctaText) =>
                 patch({
@@ -77,7 +77,7 @@ export function OffersSection() {
                 })
               }
             />
-            <DynamicField label="Link URL">
+            <DynamicField label="Адрес ссылки">
               <input
                 className="field text-sm"
                 value={slide.href || ""}
@@ -90,7 +90,7 @@ export function OffersSection() {
                 }
               />
             </DynamicField>
-            <DynamicField label="Background color">
+            <DynamicField label="Цвет фона">
               <input
                 className="field text-sm font-mono"
                 value={slide.backgroundColor || ""}

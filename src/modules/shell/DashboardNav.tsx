@@ -174,6 +174,21 @@ export function DashboardNav({ open, onClose }: Props) {
           </p>
         ) : null}
 
+        {!q ? (
+          <div className="mt-4">
+            <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              {t("groupInbox")}
+            </p>
+            <NavLink
+              href="/dashboard/resumes"
+              active={isActive("/dashboard/resumes")}
+              icon="briefcase"
+              label={t("resumes")}
+              onClick={onClose}
+            />
+          </div>
+        ) : null}
+
         {isSuperAdmin && !q ? (
           <div className="mt-4">
             <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">

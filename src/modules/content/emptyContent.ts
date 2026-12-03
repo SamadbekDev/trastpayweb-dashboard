@@ -1,29 +1,20 @@
 import type { SiteContent } from "./types";
 import { createDefaultCredits } from "./defaultCredits";
 import { createDefaultTariffs } from "./defaultTariffs";
-import { emptyL, fromPlain } from "./localized";
+import { createDefaultCalcModes, createEmptyRequisites } from "./defaultHome";
+import { emptyL } from "./localized";
 
 /** Empty wireframe-safe content when API is unavailable. */
 export function createEmptyContent(): SiteContent {
   return {
-    header: {
-      logo: "",
-      logoText: "",
-      navItems: [],
-      utilityLinks: [],
-      loginButtonText: "",
-      menuButtonText: "",
-      chips: [],
-    },
     hero: {
       title: emptyL(),
       subtitle: emptyL(),
       buttonText: emptyL(),
       buttonHref: "",
-      image: "",
-      video: "",
-      backgroundColor: "#C5DBF5",
       sideCards: [],
+      ratingValue: "",
+      ratingLabel: emptyL(),
     },
     products: {
       title: emptyL(),
@@ -31,28 +22,19 @@ export function createEmptyContent(): SiteContent {
     },
     deposits: {
       title: emptyL(),
-      tabs: [],
       groups: [],
       products: [],
     },
     credits: createDefaultCredits(),
     cards: {
       title: emptyL(),
-      tabs: [],
       groups: [],
       products: [],
     },
     tariffs: createDefaultTariffs(),
     currency: {
       title: emptyL(),
-      haveLabel: emptyL(),
-      wantLabel: emptyL(),
-      amountLabel: emptyL(),
-      currencyLabel: emptyL(),
-      seeAllText: emptyL(),
-      seeAllHref: "",
-      defaultFrom: "USD",
-      defaultTo: "UZS",
+      updatedAt: "",
       rates: [],
     },
     offers: {
@@ -71,46 +53,24 @@ export function createEmptyContent(): SiteContent {
       },
     },
     calculator: {
-      tabs: [],
-      resultLabel: emptyL(),
-      resultNote: emptyL(),
-      amountLabel: emptyL(),
-      termLabel: emptyL(),
-      amountMin: 1_000_000,
-      amountMax: 50_000_000,
-      amountDefault: 5_000_000,
-      termMinMonths: 6,
-      termMaxMonths: 60,
-      termDefaultMonths: 60,
-      toggles: [],
-      primaryCta: emptyL(),
-      secondaryCta: emptyL(),
       disclaimer: emptyL(),
-      backgroundImage: "",
-      suggested: [],
+      ...createDefaultCalcModes(),
     },
-    trastpay: {
-      title: emptyL(),
-      paragraphs: [],
-      ctaText: emptyL(),
-      ctaHref: "",
-      image: "",
+    vacancies: {
+      intro: emptyL(),
+      criteria: [],
+      items: [],
+      formFile: "",
+      formFileLabel: emptyL(),
     },
-    officesPage: {
-      officesTitle: fromPlain("Офисы банка и банкоматы"),
-      defaultCity: fromPlain("Город Ташкент"),
-      mapEmbedUrl: "",
-      locations: [],
-    },
+    documents: { categories: [], openData: [], blanks: [] },
+    officesPage: { locations: [] },
     footer: {
       phones: [],
-      socialLabel: "",
       social: [],
-      columns: [],
-      mobileTitle: "",
-      qr: [],
-      copyright: "",
-      license: "",
+      copyright: emptyL(),
+      license: emptyL(),
+      requisites: createEmptyRequisites(),
     },
   };
 }

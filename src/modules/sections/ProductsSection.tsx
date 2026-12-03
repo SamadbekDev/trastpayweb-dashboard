@@ -66,22 +66,6 @@ export function ProductsSection() {
                 }
               />
             </DynamicField>
-            <label className="flex items-center gap-2 text-xs text-slate-600">
-              <input
-                type="checkbox"
-                checked={Boolean(item.featured)}
-                onChange={(e) =>
-                  patch({
-                    items: section.items.map((i) =>
-                      i.id === item.id
-                        ? { ...i, featured: e.target.checked }
-                        : i
-                    ),
-                  })
-                }
-              />
-              Featured
-            </label>
             <button
               type="button"
               className="btn-danger mt-auto"
@@ -108,7 +92,6 @@ export function ProductsSection() {
                 label: fromPlain("Новый продукт"),
                 icon: "",
                 href: "#",
-                featured: false,
               },
             ],
           })

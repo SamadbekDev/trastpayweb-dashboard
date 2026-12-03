@@ -1,12 +1,6 @@
 import type { CardDetails, CardProduct } from "./types";
 import { fromPlain } from "./localized";
 
-function categoryLabel(category: CardProduct["category"]) {
-  if (category === "fx") return fromPlain("Валютные карты");
-  if (category === "credit") return fromPlain("Кредитные карты");
-  return fromPlain("Дебетовые карты");
-}
-
 function heroTitle(product: CardProduct) {
   if (product.category === "fx") {
     return fromPlain(`Валютные карты ${product.title.ru || ""}`.trim());
@@ -17,33 +11,11 @@ function heroTitle(product: CardProduct) {
   return product.title;
 }
 
-function withoutDetails(product: CardProduct): CardProduct {
-  const { details: _details, ...rest } = product;
-  return rest;
-}
-
 /** Page content shown on /karty/[id] until the editor saves its own copy. */
 export function createCardDetailsFromProduct(
-  product: CardProduct,
-  products: CardProduct[] = []
+  product: CardProduct
 ): CardDetails {
-  const suggested = products
-    .filter((item) => item.id !== product.id)
-    .slice(0, 5)
-    .map((item) => ({
-      ...withoutDetails(item),
-      primaryCta: fromPlain("Подробнее"),
-      primaryHref: `/karty/${item.id}`,
-      secondaryCta: fromPlain("Заказать карту"),
-      secondaryHref: item.secondaryHref || "#",
-    }));
-
   return {
-    breadcrumbs: [
-      { label: fromPlain("Карты"), href: "/karty" },
-      { label: categoryLabel(product.category), href: "/karty" },
-      { label: product.title },
-    ],
     heroTitle: heroTitle(product),
     heroSubtitle: fromPlain(
       "Выбирайте карту с кешбэком, бесплатным обслуживанием и процентами на остаток. Оформление онлайн за 5 минут."
@@ -114,48 +86,6 @@ export function createCardDetailsFromProduct(
         href: "#",
       },
     ],
-    suggestedTitle: fromPlain("Вам также подойдет"),
-    suggested,
-    virtualOnline: {
-      title: fromPlain("Вы можете оформить\nВиртуальную карту онлайн"),
-      subtitle: fromPlain("Для открытия карты нужно скачать приложение"),
-      image: "/images/cards/virtual-card.png",
-      stepsTitle: fromPlain("Как открыть карту"),
-      steps: [
-        {
-          id: "v1",
-          number: "1",
-          title: fromPlain("Скачать приложение"),
-          description: fromPlain(
-            "Вам необходимо скачать мобильное приложение банка"
-          ),
-          linkText: fromPlain("Узнать больше"),
-          href: "#",
-        },
-        {
-          id: "v2",
-          number: "2",
-          title: fromPlain("Пройти идентификацию"),
-          description: fromPlain(
-            "Дальше вам необходимо пройти идентификацию в мобильном приложении."
-          ),
-          linkText: fromPlain("Подробнее"),
-          href: "#",
-        },
-        {
-          id: "v3",
-          number: "3",
-          title: fromPlain("Получите карту"),
-          description: fromPlain(
-            "Переводите деньги близким и оплачивайте покупки в приложении банка"
-          ),
-          linkText: fromPlain("Скачать приложение"),
-          href: "#",
-        },
-      ],
-      ctaText: fromPlain("Открыть карту"),
-      ctaHref: "#",
-    },
     faqTitle: fromPlain("Частые вопросы"),
     faq: [
       {
@@ -180,6 +110,5 @@ export function createCardDetailsFromProduct(
         ),
       },
     ],
-    faqMoreText: fromPlain("Еще вопросы"),
   };
 }

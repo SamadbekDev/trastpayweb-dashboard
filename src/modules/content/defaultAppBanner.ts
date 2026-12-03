@@ -11,9 +11,21 @@ export type AppBannerContent = {
   text: LocalizedString;
   primary: LocalizedString;
   primaryHref: string;
-  secondary: LocalizedString;
-  secondaryHref: string;
-  image: string;
+  /** Caption above the title («— TRASTPAY»). */
+  eyebrow: LocalizedString;
+  /** Store buttons next to the main button. */
+  stores: AppBannerStore[];
+  /** Caption next to the QR code. */
+  qrText: LocalizedString;
+  /** The two Trastpay phones on the right of the banner. */
+  phonesImage: string;
+};
+
+export type AppBannerStore = {
+  id: string;
+  platform: "android" | "ios";
+  label: LocalizedString;
+  url: string;
 };
 
 export function createDefaultAppBanner(): AppBannerContent {
@@ -30,13 +42,26 @@ export function createDefaultAppBanner(): AppBannerContent {
     ),
     primary: loc("Скачать приложение", "Ilovani yuklab olish", "Download app"),
     primaryHref: "#",
-    secondary: loc(
-      "Посмотреть все предложения",
-      "Barcha takliflarni ko‘rish",
-      "View all offers"
+    eyebrow: loc("Trastpay", "Trastpay", "Trastpay"),
+    stores: [
+      {
+        id: "android",
+        platform: "android",
+        label: loc("Для Android", "Android uchun", "For Android"),
+        url: "https://play.google.com/store/search?q=trastpay&c=apps&hl=ru",
+      },
+      {
+        id: "ios",
+        platform: "ios",
+        label: loc("Для iOS", "iOS uchun", "For iOS"),
+        url: "https://apps.apple.com/ru/app/trastpay/id6443658536",
+      },
+    ],
+    qrText: loc(
+      "Наведите камеру телефона, чтобы скачать",
+      "Yuklab olish uchun telefon kamerasini qarating",
+      "Point your phone camera to download"
     ),
-    secondaryHref: "/",
-    image:
-      "https://api-cs.trastpay.uz/api/v1/storage/a2e97f1feec5ff1026f224fa5d7c22c9e0119fa53718c89c49eea44439d66c01",
+    phonesImage: "/images/offers/trastpay.webp",
   };
 }

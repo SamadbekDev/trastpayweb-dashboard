@@ -1,10 +1,25 @@
 "use client";
 
 import { useContent, useDisplayL, fromPlain } from "@/modules/content";
+import type { CurrencyRate } from "@/modules/content";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionImage, SectionFrame } from "./primitives";
 
+const RATE_FIELDS = [
+  ["buy", "Покупка (банк покупает)"],
+  ["sell", "Продажа (банк продаёт)"],
+  ["cbu", "Курс ЦБ"],
+] as const;
+
+/** «02.12.2026 · 09:00» */
+function nowStamp(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** Rates of the home widget and of the /valyuta page (one table). */
 export function CurrencySection() {
   const { content, setContent } = useContent();
   const d = useDisplayL();
@@ -12,6 +27,12 @@ export function CurrencySection() {
 
   function patch(p: Partial<typeof section>) {
     setContent({ ...content, currency: { ...section, ...p } });
+  }
+
+  function updateRate(id: string, next: Partial<CurrencyRate>) {
+    patch({
+      rates: section.rates.map((r) => (r.id === id ? { ...r, ...next } : r)),
+    });
   }
 
   return (
@@ -23,58 +44,27 @@ export function CurrencySection() {
           value={section.title}
           onChange={(title) => patch({ title })}
         />
-        <LocalizedInput
-          label="Текст «Смотреть все»"
-          value={section.seeAllText}
-          onChange={(seeAllText) => patch({ seeAllText })}
-        />
-        <LocalizedInput
-          label="Подпись «У меня есть»"
-          value={section.haveLabel}
-          onChange={(haveLabel) => patch({ haveLabel })}
-        />
-        <LocalizedInput
-          label="Подпись «Хочу получить»"
-          value={section.wantLabel}
-          onChange={(wantLabel) => patch({ wantLabel })}
-        />
-        <LocalizedInput
-          label="Подпись суммы"
-          value={section.amountLabel}
-          onChange={(amountLabel) => patch({ amountLabel })}
-        />
-        <LocalizedInput
-          label="Подпись валюты"
-          value={section.currencyLabel}
-          onChange={(currencyLabel) => patch({ currencyLabel })}
-        />
-        <DynamicField label="Ссылка «Смотреть все»">
-          <input
-            className="field"
-            value={section.seeAllHref || ""}
-            onChange={(e) => patch({ seeAllHref: e.target.value })}
-          />
+        <DynamicField label="Дата и время курсов">
+          <div className="flex gap-2">
+            <input
+              className="field"
+              value={section.updatedAt}
+              placeholder="19.11.2026 · 09:00"
+              onChange={(e) => patch({ updatedAt: e.target.value })}
+            />
+            <button
+              type="button"
+              className="btn-secondary shrink-0"
+              onClick={() => patch({ updatedAt: nowStamp() })}
+            >
+              Сейчас
+            </button>
+          </div>
         </DynamicField>
-        <div className="grid grid-cols-2 gap-2">
-          <DynamicField label="Валюта «откуда» по умолчанию">
-            <input
-              className="field"
-              value={section.defaultFrom}
-              onChange={(e) => patch({ defaultFrom: e.target.value })}
-            />
-          </DynamicField>
-          <DynamicField label="Валюта «куда» по умолчанию">
-            <input
-              className="field"
-              value={section.defaultTo}
-              onChange={(e) => patch({ defaultTo: e.target.value })}
-            />
-          </DynamicField>
-        </div>
       </div>
 
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-        Курсы
+        Курсы (сум за 1 единицу валюты)
       </h3>
       <div className="grid gap-3 md:grid-cols-2">
         {section.rates.map((row) => (
@@ -87,57 +77,39 @@ export function CurrencySection() {
                 className="h-12 w-12 shrink-0"
                 label="Флаг"
                 src={row.flag}
-                onChange={(flag) =>
-                  patch({
-                    rates: section.rates.map((r) =>
-                      r.id === row.id ? { ...r, flag } : r
-                    ),
-                  })
-                }
+                onChange={(flag) => updateRate(row.id, { flag })}
               />
-              <div className="grid flex-1 gap-2 sm:grid-cols-2">
-                <DynamicField label="Код">
-                  <input
-                    className="field text-sm"
-                    value={row.code}
-                    onChange={(e) =>
-                      patch({
-                        rates: section.rates.map((r) =>
-                          r.id === row.id ? { ...r, code: e.target.value } : r
-                        ),
-                      })
-                    }
-                  />
-                </DynamicField>
-                <DynamicField label="Ставка">
+              <DynamicField label="Код">
+                <input
+                  className="field text-sm uppercase"
+                  value={row.code}
+                  maxLength={3}
+                  onChange={(e) =>
+                    updateRate(row.id, { code: e.target.value.toUpperCase() })
+                  }
+                />
+              </DynamicField>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {RATE_FIELDS.map(([key, label]) => (
+                <DynamicField key={key} label={label}>
                   <input
                     type="number"
                     step="any"
+                    min={0}
                     className="field text-sm"
-                    value={row.rate}
+                    value={row[key]}
                     onChange={(e) =>
-                      patch({
-                        rates: section.rates.map((r) =>
-                          r.id === row.id
-                            ? { ...r, rate: Number(e.target.value) || 0 }
-                            : r
-                        ),
-                      })
+                      updateRate(row.id, { [key]: Number(e.target.value) || 0 })
                     }
                   />
                 </DynamicField>
-              </div>
+              ))}
             </div>
             <LocalizedInput
               label="Название"
               value={row.name}
-              onChange={(name) =>
-                patch({
-                  rates: section.rates.map((r) =>
-                    r.id === row.id ? { ...r, name } : r
-                  ),
-                })
-              }
+              onChange={(name) => updateRate(row.id, { name })}
             />
             <button
               type="button"
@@ -162,10 +134,12 @@ export function CurrencySection() {
               ...section.rates,
               {
                 id: createItemId("fx"),
-                code: "USD",
-                name: fromPlain("ДОЛЛАР · USD"),
-                rate: 0,
+                code: "",
+                name: fromPlain(""),
                 flag: "",
+                buy: 0,
+                sell: 0,
+                cbu: 0,
               },
             ],
           })

@@ -1,6 +1,6 @@
 "use client";
 
-import { useContent, useDisplayL, fromPlain } from "@/modules/content";
+import { useContent, fromPlain } from "@/modules/content";
 import type { OfficeLocation, OfficesPageConfig } from "@/modules/content";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
@@ -13,19 +13,26 @@ const emptyLocation = (): OfficeLocation => ({
   address: fromPlain(""),
   city: fromPlain("Ташкент"),
   hours: fromPlain("пн–пт: 09:00–17:00"),
-  lat: 41.3111,
-  lng: 69.2797,
+  phone: "",
+  helpline: "",
+  inn: "",
 });
 
+/** "" → undefined: an office without coordinates is listed but not put on the map. */
+const coord = (raw: string): number | undefined => {
+  if (!raw.trim()) return undefined;
+  const n = Number(raw.replace(",", "."));
+  return Number.isFinite(n) ? n : undefined;
+};
+
+/**
+ * The one list of offices and ATMs: the map and directory of /filialy, the
+ * «Офисы и банкоматы» block of every product page, /kontakty and the office
+ * count in the home hero all read it.
+ */
 export function OfficesSection() {
   const { content, setContent } = useContent();
-  const d = useDisplayL();
-  const section: OfficesPageConfig = content.officesPage ?? {
-    officesTitle: fromPlain("Офисы банка и банкоматы"),
-    defaultCity: fromPlain("Город Ташкент"),
-    mapEmbedUrl: "",
-    locations: [],
-  };
+  const section: OfficesPageConfig = content.officesPage ?? { locations: [] };
 
   function patch(p: Partial<OfficesPageConfig>) {
     setContent({ ...content, officesPage: { ...section, ...p } });
@@ -39,33 +46,18 @@ export function OfficesSection() {
     });
   }
 
-  return (
-    <SectionFrame title={d(section.officesTitle) || "Офисы и банкоматы"}>
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <LocalizedInput
-          label="Заголовок секции"
-          className="field text-xl font-bold"
-          value={section.officesTitle}
-          onChange={(officesTitle) => patch({ officesTitle })}
-        />
-        <LocalizedInput
-          label="Город по умолчанию"
-          value={section.defaultCity}
-          onChange={(defaultCity) => patch({ defaultCity })}
-        />
-        <DynamicField label="Ссылка на карту (запасная)">
-          <input
-            className="field"
-            value={section.mapEmbedUrl || ""}
-            onChange={(e) => patch({ mapEmbedUrl: e.target.value })}
-            placeholder="https://..."
-          />
-        </DynamicField>
-      </div>
+  const offices = section.locations.filter((l) => l.type === "office").length;
+  const pinned = section.locations.filter(
+    (l) => l.lat !== undefined && l.lng !== undefined
+  ).length;
 
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-        Точки на карте
-      </h3>
+  return (
+    <SectionFrame title="Офисы и банкоматы">
+      <p className="mb-4 text-sm text-slate-500">
+        Офисов: {offices} · банкоматов: {section.locations.length - offices} · на
+        карте: {pinned}. Точка без координат показывается в справочнике, но не на
+        карте.
+      </p>
       <div className="grid gap-3">
         {section.locations.map((loc) => (
           <div
@@ -87,29 +79,27 @@ export function OfficesSection() {
                   <option value="atm">Банкомат</option>
                 </select>
               </DynamicField>
-              <DynamicField label="Широта (lat)">
+              <DynamicField label="Широта (lat), необязательно">
                 <input
                   type="number"
                   step="any"
                   className="field text-sm"
-                  value={loc.lat}
+                  value={loc.lat ?? ""}
+                  placeholder="41.3111"
                   onChange={(e) =>
-                    updateLocation(loc.id, {
-                      lat: Number(e.target.value) || 0,
-                    })
+                    updateLocation(loc.id, { lat: coord(e.target.value) })
                   }
                 />
               </DynamicField>
-              <DynamicField label="Долгота (lng)">
+              <DynamicField label="Долгота (lng), необязательно">
                 <input
                   type="number"
                   step="any"
                   className="field text-sm"
-                  value={loc.lng}
+                  value={loc.lng ?? ""}
+                  placeholder="69.2797"
                   onChange={(e) =>
-                    updateLocation(loc.id, {
-                      lng: Number(e.target.value) || 0,
-                    })
+                    updateLocation(loc.id, { lng: coord(e.target.value) })
                   }
                 />
               </DynamicField>
@@ -136,6 +126,33 @@ export function OfficesSection() {
                 onChange={(hours) => updateLocation(loc.id, { hours })}
               />
             </div>
+            {loc.type === "office" ? (
+              <div className="grid gap-2 sm:grid-cols-3">
+                <DynamicField label="Телефон">
+                  <input
+                    className="field text-sm"
+                    value={loc.phone ?? ""}
+                    onChange={(e) => updateLocation(loc.id, { phone: e.target.value })}
+                  />
+                </DynamicField>
+                <DynamicField label="Телефон доверия">
+                  <input
+                    className="field text-sm"
+                    value={loc.helpline ?? ""}
+                    onChange={(e) =>
+                      updateLocation(loc.id, { helpline: e.target.value })
+                    }
+                  />
+                </DynamicField>
+                <DynamicField label="ИНН">
+                  <input
+                    className="field text-sm"
+                    value={loc.inn ?? ""}
+                    onChange={(e) => updateLocation(loc.id, { inn: e.target.value })}
+                  />
+                </DynamicField>
+              </div>
+            ) : null}
             <button
               type="button"
               className="btn-danger"

@@ -7,15 +7,16 @@ import { CurrencySection } from "./CurrencySection";
 import { CreditsSection } from "./CreditsSection";
 import { DepositsSection } from "./DepositsSection";
 import { FooterSection } from "./FooterSection";
-import { HeaderSection } from "./HeaderSection";
 import { HeroSection } from "./HeroSection";
 import { NewsSection } from "./NewsSection";
 import { OffersSection } from "./OffersSection";
 import { ProductsSection } from "./ProductsSection";
 import { TariffsSection } from "./TariffsSection";
 import { TransfersSection } from "./TransfersSection";
-import { TrastpaySection } from "./TrastpaySection";
 import { OfficesSection } from "./OfficesSection";
+import { VacanciesSection } from "./VacanciesSection";
+import { DocumentsSection } from "./DocumentsSection";
+import { AboutSection, AppealsSection, BusinessSection, InvestorsSection } from "./PageSections";
 
 export type SectionConfig = {
   key: SectionKey;
@@ -29,7 +30,6 @@ export type SectionConfig = {
  * Nav, overview, and /dashboard/[section] all read from here.
  */
 export const SECTION_REGISTRY: SectionConfig[] = [
-  { key: "header", editable: true, Component: HeaderSection },
   { key: "hero", editable: true, Component: HeroSection },
   { key: "products", editable: true, Component: ProductsSection },
   { key: "deposits", editable: true, Component: DepositsSection },
@@ -42,8 +42,13 @@ export const SECTION_REGISTRY: SectionConfig[] = [
   { key: "offers", editable: true, Component: OffersSection },
   { key: "news", editable: true, Component: NewsSection },
   { key: "calculator", editable: true, Component: CalculatorSection },
-  { key: "trastpay", editable: true, Component: TrastpaySection },
   { key: "offices", editable: true, Component: OfficesSection },
+  { key: "vacancies", editable: true, Component: VacanciesSection },
+  { key: "documents", editable: true, Component: DocumentsSection },
+  { key: "business", editable: true, Component: BusinessSection },
+  { key: "about", editable: true, Component: AboutSection },
+  { key: "investors", editable: true, Component: InvestorsSection },
+  { key: "appeals", editable: true, Component: AppealsSection },
   { key: "footer", editable: true, Component: FooterSection },
 ];
 

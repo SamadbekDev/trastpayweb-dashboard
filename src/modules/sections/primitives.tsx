@@ -205,6 +205,89 @@ export function SectionImage({
   );
 }
 
+const DOC_ACCEPT =
+  ".pdf,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/**
+ * A document link: upload a PDF / Word / Excel file (stored by dashboard-api) or paste
+ * any link (an external page, a page of the site like /o-banke/ustav).
+ */
+export function FileField({
+  label,
+  value,
+  onChange,
+  placeholder = "Загрузите файл или вставьте ссылку",
+}: {
+  label: string;
+  value: string;
+  onChange: (url: string) => void;
+  placeholder?: string;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function upload(file: File) {
+    setUploading(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      if (res.status === 401) {
+        await redirectToLoginOnUnauthorized();
+        throw new Error("Требуется авторизация");
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || "Ошибка загрузки");
+      // Stored files are served by id; the name keeps the type (PDF / DOCX) visible on the site.
+      onChange(`${data.url as string}?name=${encodeURIComponent(file.name)}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка загрузки");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <DynamicField label={label}>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          className="field min-w-0 flex-1 text-sm"
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <label className={`btn-secondary cursor-pointer text-xs ${uploading ? "opacity-60" : ""}`}>
+          {uploading ? "Загрузка…" : "Загрузить файл"}
+          <input
+            type="file"
+            className="sr-only"
+            accept={DOC_ACCEPT}
+            disabled={uploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
+        </label>
+        {value ? (
+          <a
+            className="text-xs text-blue-600 underline"
+            href={previewSrc(value)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Открыть
+          </a>
+        ) : null}
+      </div>
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+      <p className="mt-1 text-[11px] text-slate-400">PDF, DOCX или XLSX до 20 МБ</p>
+    </DynamicField>
+  );
+}
+
 export function DynamicField({
   label,
   children,

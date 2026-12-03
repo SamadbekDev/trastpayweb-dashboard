@@ -15,28 +15,6 @@ const secondaryCta = t("Стать клиентом", "Mijoz bo‘lish", "Become
 export function createDefaultCards() {
   return {
     title: t("Все типы карт", "Barcha karta turlari", "All card types"),
-    tabs: [
-      {
-        id: "all",
-        label: t("Все карты", "Barcha kartalar", "All cards"),
-        filter: "all" as const,
-      },
-      {
-        id: "sum",
-        label: t("Суммовые карты", "So‘m kartalar", "UZS cards"),
-        filter: "sum" as const,
-      },
-      {
-        id: "fx",
-        label: t("Валютные карты", "Valyuta kartalari", "FX cards"),
-        filter: "fx" as const,
-      },
-      {
-        id: "credit",
-        label: t("Кредитные карты", "Kredit kartalari", "Credit cards"),
-        filter: "credit" as const,
-      },
-    ],
     groups: [
       {
         id: "debit",
@@ -65,15 +43,8 @@ export function createDefaultCards() {
           "Classic product in a branch, maximum rate"
         ),
         rate: t("До 23%", "23% gacha", "Up to 23%"),
-        rateLabel,
         amount: t("От 500 000 сум", "500 000 so‘mdan", "From 500,000 UZS"),
-        amountLabel,
         term: t("24 мес", "24 oy", "24 mo."),
-        termLabel,
-        primaryCta,
-        primaryHref: "/karty/visa-infinity",
-        secondaryCta,
-        secondaryHref: "#",
         image: ph(348, 218, "Visa+Infinity", "1a1a2e", "ffffff"),
       },
       {
@@ -87,15 +58,8 @@ export function createDefaultCards() {
           "Classic product in a branch, maximum rate"
         ),
         rate: t("До 23%", "23% gacha", "Up to 23%"),
-        rateLabel,
         amount: t("От 500 000 сум", "500 000 so‘mdan", "From 500,000 UZS"),
-        amountLabel,
         term: t("24 мес", "24 oy", "24 mo."),
-        termLabel,
-        primaryCta,
-        primaryHref: "/karty/visa",
-        secondaryCta,
-        secondaryHref: "#",
         image: ph(348, 218, "Visa", "2d6ee3", "ffffff"),
       },
       {
@@ -109,15 +73,8 @@ export function createDefaultCards() {
           "Classic product in a branch, maximum rate"
         ),
         rate: t("До 23%", "23% gacha", "Up to 23%"),
-        rateLabel,
         amount: t("От 500 000 сум", "500 000 so‘mdan", "From 500,000 UZS"),
-        amountLabel,
         term: t("24 мес", "24 oy", "24 mo."),
-        termLabel,
-        primaryCta,
-        primaryHref: "/karty/maksadli-card",
-        secondaryCta,
-        secondaryHref: "#",
         image: ph(348, 218, "Maksadli", "cfe0ff", "1a4fd6"),
       },
       {
@@ -131,15 +88,8 @@ export function createDefaultCards() {
           "USD product with top-up in the first 6 months"
         ),
         rate: t("До 6%", "6% gacha", "Up to 6%"),
-        rateLabel,
         amount: t("От 500 $", "500 $ dan", "From $500"),
-        amountLabel,
         term: t("13 мес", "13 oy", "13 mo."),
-        termLabel,
-        primaryCta,
-        primaryHref: "/karty/istiklol",
-        secondaryCta,
-        secondaryHref: "#",
         image: ph(348, 218, "UnionPay", "0f3d2e", "ffffff"),
       },
     ],

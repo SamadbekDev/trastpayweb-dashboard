@@ -40,8 +40,9 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   piggy: (
     <>
-      <path d="M19 10c0-3.3-3.1-6-7-6S5 6.7 5 10c0 1.9 1 3.6 2.6 4.7V19h3v-2h3v2h3v-4.3c.6-.4 1.1-.9 1.5-1.4H21v-4h-2.1" />
-      <circle cx="15.5" cy="9.5" r=".5" />
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="12" cy="12" r="3.5" />
+      <path d="M12 8.5v1M12 14.5v1M8.5 12h1M14.5 12h1M7 20v1M17 20v1" />
     </>
   ),
   coins: (
@@ -94,16 +95,22 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01" />
     </>
   ),
-  wallet: (
-    <>
-      <path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2" />
-      <path d="M16 9h5v6h-5a3 3 0 0 1 0-6z" />
-    </>
-  ),
   pin: (
     <>
       <path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z" />
       <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
+  briefcase: (
+    <>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" />
+    </>
+  ),
+  folder: (
+    <>
+      <path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <path d="M8 13h8" />
     </>
   ),
   home: (

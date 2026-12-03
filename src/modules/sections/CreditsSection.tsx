@@ -66,31 +66,6 @@ export function CreditsSection() {
           value={section.title}
           onChange={(title) => patch({ title })}
         />
-        <LocalizedInput
-          label="Кнопка подробнее"
-          value={section.primaryCta}
-          onChange={(primaryCta) => patch({ primaryCta })}
-        />
-        <LocalizedInput
-          label="Кнопка заявки"
-          value={section.secondaryCta}
-          onChange={(secondaryCta) => patch({ secondaryCta })}
-        />
-        <LocalizedInput
-          label="Подпись ставки"
-          value={section.statLabels.rate}
-          onChange={(rate) => patch({ statLabels: { ...section.statLabels, rate } })}
-        />
-        <LocalizedInput
-          label="Подпись суммы"
-          value={section.statLabels.amount}
-          onChange={(amount) => patch({ statLabels: { ...section.statLabels, amount } })}
-        />
-        <LocalizedInput
-          label="Подпись срока"
-          value={section.statLabels.term}
-          onChange={(term) => patch({ statLabels: { ...section.statLabels, term } })}
-        />
       </div>
 
       <div className="space-y-4">

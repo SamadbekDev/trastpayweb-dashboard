@@ -24,7 +24,6 @@ export function normalizeCredits(credits: CreditsContent): CreditsContent {
       ...micro,
       template: "micro",
       benefits: micro.benefits?.length ? micro.benefits : seed.benefits,
-      highlights: micro.highlights?.length ? micro.highlights : seed.highlights,
       requirements: micro.requirements?.length ? micro.requirements : seed.requirements,
       steps: micro.steps?.length ? micro.steps : seed.steps,
       infoTabs: micro.infoTabs?.length ? micro.infoTabs : seed.infoTabs,

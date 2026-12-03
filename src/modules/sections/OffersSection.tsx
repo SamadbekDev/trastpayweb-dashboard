@@ -90,21 +90,6 @@ export function OffersSection() {
                 }
               />
             </DynamicField>
-            <DynamicField label="Цвет фона">
-              <input
-                className="field text-sm font-mono"
-                value={slide.backgroundColor || ""}
-                onChange={(e) =>
-                  patch({
-                    slides: section.slides.map((s) =>
-                      s.id === slide.id
-                        ? { ...s, backgroundColor: e.target.value }
-                        : s
-                    ),
-                  })
-                }
-              />
-            </DynamicField>
             <button
               type="button"
               className="btn-danger"
@@ -133,7 +118,6 @@ export function OffersSection() {
                 image: "",
                 ctaText: fromPlain("Подробнее"),
                 href: "#",
-                backgroundColor: "#0A2540",
               },
             ],
           })

@@ -11,7 +11,6 @@ import { DynamicField, SectionImage, SectionFrame, SectionTabs } from "./primiti
 
 type CardsSectionData = {
   title: LocalizedString;
-  tabs: { id: string; label: LocalizedString; filter: "all" | CardCategory }[];
   groups: { id: string; title: LocalizedString; badge: LocalizedString }[];
   products: CardProduct[];
 };
@@ -22,8 +21,6 @@ const CATEGORIES: { id: CardCategory; label: string }[] = [
   { id: "credit", label: "Кредитные" },
 ];
 
-const TAB_FILTERS = ["all", "sum", "fx", "credit"] as const;
-
 function createCard(id: string, groupId: string): CardProduct {
   return {
     id,
@@ -32,15 +29,8 @@ function createCard(id: string, groupId: string): CardProduct {
     title: fromPlain("Новая карта"),
     description: fromPlain(""),
     rate: fromPlain("До 0%"),
-    rateLabel: fromPlain("Ставка, годовых"),
     amount: fromPlain("От 500 000 сум"),
-    amountLabel: fromPlain("Сумма вклада"),
     term: fromPlain("12 мес"),
-    termLabel: fromPlain("Срок"),
-    primaryCta: fromPlain("Подробнее"),
-    primaryHref: `/karty/${id}`,
-    secondaryCta: fromPlain("Стать клиентом"),
-    secondaryHref: "#",
     image: "",
   };
 }
@@ -96,7 +86,7 @@ export function CardsSection() {
         tabs={[
           { id: "products", label: "Карты" },
           { id: "groups", label: "Группы" },
-          { id: "filters", label: "Заголовок и фильтры" },
+          { id: "filters", label: "Заголовок" },
         ]}
         active={sectionTab}
         onChange={setSectionTab}
@@ -112,82 +102,6 @@ export function CardsSection() {
         />
       </div>
 
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-        Фильтры
-      </h3>
-      <div className="mb-6 flex flex-wrap gap-2">
-        {section.tabs.map((tab) => (
-          <div
-            key={tab.id}
-            className="flex min-w-[180px] flex-col gap-2 rounded-lg bg-white p-2 ring-1 ring-slate-200"
-          >
-            <LocalizedInput
-              label="Вкладка"
-              value={tab.label}
-              onChange={(label) =>
-                patch({
-                  tabs: section.tabs.map((item) =>
-                    item.id === tab.id ? { ...item, label } : item
-                  ),
-                })
-              }
-            />
-            <DynamicField label="Фильтр">
-              <select
-                className="field text-sm"
-                value={tab.filter}
-                onChange={(e) =>
-                  patch({
-                    tabs: section.tabs.map((item) =>
-                      item.id === tab.id
-                        ? {
-                            ...item,
-                            filter: e.target.value as (typeof TAB_FILTERS)[number],
-                          }
-                        : item
-                    ),
-                  })
-                }
-              >
-                {TAB_FILTERS.map((filter) => (
-                  <option key={filter} value={filter}>
-                    {filter}
-                  </option>
-                ))}
-              </select>
-            </DynamicField>
-            <button
-              type="button"
-              className="btn-danger text-xs"
-              onClick={() =>
-                patch({
-                  tabs: section.tabs.filter((item) => item.id !== tab.id),
-                })
-              }
-            >
-              Удалить
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          className="btn-secondary self-start"
-          onClick={() =>
-            patch({
-              tabs: [
-                ...section.tabs,
-                {
-                  id: createItemId("ctab"),
-                  label: fromPlain("Новый фильтр"),
-                  filter: "all",
-                },
-              ],
-            })
-          }
-        >
-          + Фильтр
-        </button>
-      </div>
         </>
       )}
 
@@ -329,63 +243,16 @@ export function CardsSection() {
                 onChange={(rate) => updateProduct(item.id, { rate })}
               />
               <LocalizedInput
-                label="Подпись ставки"
-                value={item.rateLabel}
-                onChange={(rateLabel) => updateProduct(item.id, { rateLabel })}
-              />
-              <LocalizedInput
                 label="Сумма"
                 value={item.amount}
                 onChange={(amount) => updateProduct(item.id, { amount })}
-              />
-              <LocalizedInput
-                label="Подпись суммы"
-                value={item.amountLabel}
-                onChange={(amountLabel) =>
-                  updateProduct(item.id, { amountLabel })
-                }
               />
               <LocalizedInput
                 label="Срок"
                 value={item.term}
                 onChange={(term) => updateProduct(item.id, { term })}
               />
-              <LocalizedInput
-                label="Подпись срока"
-                value={item.termLabel}
-                onChange={(termLabel) => updateProduct(item.id, { termLabel })}
-              />
             </div>
-            <LocalizedInput
-              label="Текст основной кнопки"
-              value={item.primaryCta}
-              onChange={(primaryCta) => updateProduct(item.id, { primaryCta })}
-            />
-            <DynamicField label="Ссылка основной кнопки">
-              <input
-                className="field text-sm"
-                value={item.primaryHref || ""}
-                onChange={(e) =>
-                  updateProduct(item.id, { primaryHref: e.target.value })
-                }
-              />
-            </DynamicField>
-            <LocalizedInput
-              label="Текст второй кнопки"
-              value={item.secondaryCta}
-              onChange={(secondaryCta) =>
-                updateProduct(item.id, { secondaryCta })
-              }
-            />
-            <DynamicField label="Ссылка второй кнопки">
-              <input
-                className="field text-sm"
-                value={item.secondaryHref || ""}
-                onChange={(e) =>
-                  updateProduct(item.id, { secondaryHref: e.target.value })
-                }
-              />
-            </DynamicField>
             <Link
               href={`/dashboard/cards/${item.id}`}
               className="btn-secondary text-center text-xs"

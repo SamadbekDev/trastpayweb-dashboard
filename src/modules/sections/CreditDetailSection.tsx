@@ -1,25 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { useContent, fromPlain } from "@/modules/content";
+import { useContent, fromPlain, type LocalizedString } from "@/modules/content";
 import type { CreditsContent } from "@/modules/content/defaultCredits";
 import { createDefaultCredits } from "@/modules/content/defaultCredits";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
+import { DynamicField, FileField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
 
-type CreditTab = "card" | "calculator" | "info" | "app" | "faq";
+type CreditTab = "card" | "calculator" | "info" | "faq";
 
 const CREDIT_TABS: ReadonlyArray<{ id: CreditTab; label: string }> = [
   { id: "card", label: "Карточка и шапка" },
   { id: "calculator", label: "Калькулятор" },
   { id: "info", label: "Информация и условия" },
-  { id: "app", label: "Приложение" },
   { id: "faq", label: "Вопросы" },
 ];
 
 type CreditsPage = CreditsContent["pages"]["mortgage"];
 type MicroPage = CreditsContent["pages"]["micro"];
-type TextItem = CreditsPage["highlights"][number];
+type TextItem = { id: string; title: LocalizedString; text: LocalizedString };
 type PhotoItem = TextItem & { image?: string };
 type StepItem = TextItem & { link?: TextItem["title"]; href?: string };
 type RequirementBlock = CreditsPage["requirements"][number];
@@ -41,10 +40,7 @@ type EditablePage = Omit<
 > & {
   benefits: PhotoItem[];
   heroImage?: string;
-  stepsBannerImage?: string;
   infoImage?: string;
-  requirementsImage?: string;
-  appImage?: string;
   dealers: PhotoItem[];
   related: PhotoItem[];
   steps: StepItem[];
@@ -81,7 +77,7 @@ export function CreditDetailSection({ productId }: { productId: string }) {
   }
 
   function updateItems(
-    key: "highlights" | "benefits" | "conditions" | "steps",
+    key: "benefits" | "steps",
     id: string,
     next: Partial<TextItem & { image?: string; href?: string; link?: TextItem["title"] }>
   ) {
@@ -130,7 +126,7 @@ export function CreditDetailSection({ productId }: { productId: string }) {
             Блок условий (синяя шапка)
           </h3>
           <p className="mb-3 text-sm text-slate-500">
-            Заголовок и три показателя на странице продукта. Подписи общие для всего каталога кредитов.
+            Заголовок и три показателя на странице продукта.
           </p>
           <div className="mb-6 grid gap-3 md:grid-cols-2">
             <LocalizedInput
@@ -152,45 +148,6 @@ export function CreditDetailSection({ productId }: { productId: string }) {
               label="Ставка — значение"
               value={product.rate}
               onChange={(rate) => save(page, { ...product, rate })}
-            />
-            <LocalizedInput
-              label="Подпись «Сумма»"
-              value={section.statLabels.amount}
-              onChange={(amount) =>
-                setContent({
-                  ...content,
-                  credits: {
-                    ...section,
-                    statLabels: { ...section.statLabels, amount },
-                  } as CreditsContent,
-                })
-              }
-            />
-            <LocalizedInput
-              label="Подпись «Срок»"
-              value={section.statLabels.term}
-              onChange={(term) =>
-                setContent({
-                  ...content,
-                  credits: {
-                    ...section,
-                    statLabels: { ...section.statLabels, term },
-                  } as CreditsContent,
-                })
-              }
-            />
-            <LocalizedInput
-              label="Подпись «Ставка»"
-              value={section.statLabels.rate}
-              onChange={(rate) =>
-                setContent({
-                  ...content,
-                  credits: {
-                    ...section,
-                    statLabels: { ...section.statLabels, rate },
-                  } as CreditsContent,
-                })
-              }
             />
           </div>
         </>
@@ -216,7 +173,6 @@ export function CreditDetailSection({ productId }: { productId: string }) {
         {!isAuto && !isMicro && (
           <>
             <LocalizedInput label="Вторая кнопка" value={page.heroSecondary} onChange={(heroSecondary) => save({ ...page, heroSecondary })} />
-            <LocalizedInput label="Хлебная крошка" value={page.breadcrumb} onChange={(breadcrumb) => save({ ...page, breadcrumb })} />
           </>
         )}
         <SectionImage
@@ -226,21 +182,6 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           onChange={(heroImage) => save({ ...page, heroImage })}
         />
       </div>
-
-      {!isAuto && (
-        <ListEditor
-          title={isMicro ? "Блок условий — 4 показателя (значение / подпись)" : "Показатели"}
-          items={page.highlights}
-          onChange={(id, next) => updateItems("highlights", id, next)}
-          onRemove={(id) => save({ ...page, highlights: page.highlights.filter((item) => item.id !== id) })}
-          onAdd={() =>
-            save({
-              ...page,
-              highlights: [...page.highlights, { id: `h-${Date.now()}`, title: fromPlain(""), text: fromPlain("") }],
-            })
-          }
-        />
-      )}
 
       <LocalizedInput
         label={isMicro ? "Заголовок программ" : "Заголовок «Почему удобно»"}
@@ -277,34 +218,9 @@ export function CreditDetailSection({ productId }: { productId: string }) {
         </div>
       )}
 
-      {!isAuto && !isMicro && (
-        <>
-          <LocalizedInput label="Заголовок условий" value={page.conditionsTitle} onChange={(conditionsTitle) => save({ ...page, conditionsTitle })} />
-          <ListEditor
-            title="Условия"
-            items={page.conditions}
-            max={5}
-            onChange={(id, next) => updateItems("conditions", id, next)}
-            onRemove={(id) => save({ ...page, conditions: page.conditions.filter((item) => item.id !== id) })}
-            onAdd={() =>
-              save({
-                ...page,
-                conditions: [...page.conditions, { id: `c-${Date.now()}`, title: fromPlain(""), text: fromPlain("") }].slice(0, 5),
-              })
-            }
-          />
-        </>
-      )}
-
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-        Блок условий (карточки + фото)
+        Блок условий
       </h3>
-      <SectionImage
-        className="mb-4 h-44"
-        label="Фото справа"
-        src={page.requirementsImage || ""}
-        onChange={(requirementsImage) => save({ ...page, requirementsImage })}
-      />
       <RequirementsEditor
         items={page.requirements || []}
         onChange={(requirements) => save({ ...page, requirements })}
@@ -321,12 +237,6 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           onChange={(e) => save({ ...page, stepsCtaHref: e.target.value })}
         />
       </DynamicField>
-      <SectionImage
-        className="mb-6 h-40"
-        label="Фото в баннере шагов"
-        src={page.stepsBannerImage || ""}
-        onChange={(stepsBannerImage) => save({ ...page, stepsBannerImage })}
-      />
       <ListEditor
         title="Шаги"
         items={page.steps}
@@ -359,11 +269,6 @@ export function CreditDetailSection({ productId }: { productId: string }) {
           />
         </DynamicField>
         <LocalizedInput label="Подпись ставки" value={page.calculator.rateLabel} onChange={(rateLabel) => save({ ...page, calculator: { ...page.calculator, rateLabel } })} />
-        <LocalizedInput label="Подпись результата" value={page.calculator.resultLabel} onChange={(resultLabel) => save({ ...page, calculator: { ...page.calculator, resultLabel } })} />
-        <LocalizedInput label="Подпись цены" value={page.calculator.priceLabel} onChange={(priceLabel) => save({ ...page, calculator: { ...page.calculator, priceLabel } })} />
-        <LocalizedInput label="Подпись взноса" value={page.calculator.downLabel} onChange={(downLabel) => save({ ...page, calculator: { ...page.calculator, downLabel } })} />
-        <LocalizedInput label="Вопрос о сроке" value={page.calculator.termQuestion} onChange={(termQuestion) => save({ ...page, calculator: { ...page.calculator, termQuestion } })} />
-        <LocalizedInput label="Кнопка заявки" value={page.calculator.submitLabel} onChange={(submitLabel) => save({ ...page, calculator: { ...page.calculator, submitLabel } })} />
         <LocalizedInput label="Дисклеймер" multiline value={page.calculator.disclaimer} onChange={(disclaimer) => save({ ...page, calculator: { ...page.calculator, disclaimer } })} />
         <NumberField label="Цена от" value={page.calculator.priceMin} onChange={(priceMin) => save({ ...page, calculator: { ...page.calculator, priceMin } })} />
         <NumberField label="Цена до" value={page.calculator.priceMax} onChange={(priceMax) => save({ ...page, calculator: { ...page.calculator, priceMax } })} />
@@ -550,20 +455,18 @@ export function CreditDetailSection({ productId }: { productId: string }) {
                     })
                   }
                 />
-                <DynamicField label="Ссылка">
-                  <input
-                    className="field text-sm"
-                    value={doc.href}
-                    onChange={(e) =>
-                      save({
-                        ...page,
-                        documents: page.documents.map((item) =>
-                          item.id === doc.id ? { ...item, href: e.target.value } : item
-                        ),
-                      })
-                    }
-                  />
-                </DynamicField>
+                <FileField
+                  label="Файл или ссылка"
+                  value={doc.href}
+                  onChange={(href) =>
+                    save({
+                      ...page,
+                      documents: page.documents.map((item) =>
+                        item.id === doc.id ? { ...item, href } : item
+                      ),
+                    })
+                  }
+                />
                 <button
                   type="button"
                   className="btn-danger mt-2 text-xs"
@@ -681,45 +584,10 @@ export function CreditDetailSection({ productId }: { productId: string }) {
         </>
       )}
 
-      {tab === "app" && (
-        <>
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Приложение</h3>
-      <div className="mb-6 grid gap-3 md:grid-cols-2">
-        <LocalizedInput label="Заголовок" value={page.appTitle} onChange={(appTitle) => save({ ...page, appTitle })} />
-        <LocalizedInput label="Текст" multiline value={page.appText} onChange={(appText) => save({ ...page, appText })} />
-        <LocalizedInput label="Текст кнопки «Скачать»" value={page.appPrimary} onChange={(appPrimary) => save({ ...page, appPrimary })} />
-        <LocalizedInput label="Текст кнопки «Все предложения»" value={page.appSecondary} onChange={(appSecondary) => save({ ...page, appSecondary })} />
-        <DynamicField label="Ссылка «Скачать приложение»">
-          <input
-            className="field text-sm"
-            placeholder="https://"
-            value={page.appPrimaryHref || ""}
-            onChange={(e) => save({ ...page, appPrimaryHref: e.target.value })}
-          />
-        </DynamicField>
-        <DynamicField label="Ссылка «Посмотреть все предложения»">
-          <input
-            className="field text-sm"
-            placeholder="https:// или /kredity"
-            value={page.appSecondaryHref || ""}
-            onChange={(e) => save({ ...page, appSecondaryHref: e.target.value })}
-          />
-        </DynamicField>
-        <SectionImage
-          className="h-40 md:col-span-2"
-          label="Фото приложения"
-          src={page.appImage || ""}
-          onChange={(appImage) => save({ ...page, appImage })}
-        />
-      </div>
-        </>
-      )}
-
       {tab === "faq" && (
         <>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Вопросы</h3>
       <LocalizedInput label="Заголовок FAQ" value={page.faqTitle} onChange={(faqTitle) => save({ ...page, faqTitle })} />
-      <LocalizedInput label="Кнопка «Показать ещё»" value={page.faqMore} onChange={(faqMore) => save({ ...page, faqMore })} />
       <div className="mb-4 space-y-3">
         {page.faq.map((item) => (
           <div key={item.id} className="rounded-lg bg-white p-3 ring-1 ring-slate-200">

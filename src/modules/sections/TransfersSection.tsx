@@ -11,7 +11,7 @@ import {
 } from "@/modules/content/defaultTransfers";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
-import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
+import { DynamicField, FileField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
 
 type TabId = "hero" | "howto" | "systems" | "tariffs" | "faq";
 
@@ -58,7 +58,6 @@ export function TransfersSection() {
     howToSend: { ...defaults.howToSend, ...(raw.howToSend ?? {}) },
     tariffs: { ...defaults.tariffs, ...(raw.tariffs ?? {}) },
     faq: { ...defaults.faq, ...(raw.faq ?? {}) },
-    appBanner: { ...defaults.appBanner, ...(raw.appBanner ?? {}) },
   };
 
   const setTransfers = (next: TransfersContent) => {
@@ -581,9 +580,6 @@ export function TransfersSection() {
                       {
                         id: createItemId("sys"),
                         name: "Новая система",
-                        initials: "NS",
-                        logoBg: "#1F3F8F",
-                        logoColor: "#FFFFFF",
                         tag: { ru: "Весь мир", uz: "Butun dunyo", en: "World" },
                         tagTone: "muted",
                         filter: ["all", "world"],
@@ -616,17 +612,6 @@ export function TransfersSection() {
                   setTransfers({ ...data, systemsSubtitle })
                 }
               />
-              <div className="md:col-span-2">
-                <SectionImage
-                  label="Фоновое изображение раздела (Системы переводов)"
-                  src={data.systemsBgImage}
-                  fit="cover"
-                  className="h-44 w-full"
-                  onChange={(systemsBgImage) =>
-                    setTransfers({ ...data, systemsBgImage })
-                  }
-                />
-              </div>
             </div>
 
             <div className="space-y-4">
@@ -666,18 +651,6 @@ export function TransfersSection() {
                       }
                     />
                     <TextField
-                      label="Инициалы лого"
-                      value={sys.initials}
-                      onChange={(initials) =>
-                        setTransfers({
-                          ...data,
-                          systems: data.systems.map((s, i) =>
-                            i === idx ? { ...s, initials } : s
-                          ),
-                        })
-                      }
-                    />
-                    <TextField
                       label="Ссылка"
                       value={sys.href}
                       onChange={(href) =>
@@ -685,30 +658,6 @@ export function TransfersSection() {
                           ...data,
                           systems: data.systems.map((s, i) =>
                             i === idx ? { ...s, href } : s
-                          ),
-                        })
-                      }
-                    />
-                    <TextField
-                      label="Цвет фона лого"
-                      value={sys.logoBg}
-                      onChange={(logoBg) =>
-                        setTransfers({
-                          ...data,
-                          systems: data.systems.map((s, i) =>
-                            i === idx ? { ...s, logoBg } : s
-                          ),
-                        })
-                      }
-                    />
-                    <TextField
-                      label="Цвет текста лого"
-                      value={sys.logoColor}
-                      onChange={(logoColor) =>
-                        setTransfers({
-                          ...data,
-                          systems: data.systems.map((s, i) =>
-                            i === idx ? { ...s, logoColor } : s
                           ),
                         })
                       }
@@ -959,6 +908,38 @@ export function TransfersSection() {
               })
             }
           />
+          <LocalizedInput
+            label="Предупреждение под таблицей"
+            multiline
+            rows={2}
+            value={data.tariffs.warning}
+            onChange={(warning) =>
+              setTransfers({ ...data, tariffs: { ...data.tariffs, warning } })
+            }
+          />
+          <div className="grid gap-3 md:grid-cols-2">
+            <LocalizedInput
+              label="Документ с тарифами: название"
+              value={data.tariffs.docTitle}
+              onChange={(docTitle) =>
+                setTransfers({ ...data, tariffs: { ...data.tariffs, docTitle } })
+              }
+            />
+            <LocalizedInput
+              label="Документ: подпись (PDF, 120 КБ)"
+              value={data.tariffs.docMeta}
+              onChange={(docMeta) =>
+                setTransfers({ ...data, tariffs: { ...data.tariffs, docMeta } })
+              }
+            />
+          </div>
+          <FileField
+            label="Документ с тарифами (PDF или ссылка)"
+            value={data.tariffs.docHref}
+            onChange={(docHref) =>
+              setTransfers({ ...data, tariffs: { ...data.tariffs, docHref } })
+            }
+          />
         </div>
       )}
 
@@ -998,13 +979,6 @@ export function TransfersSection() {
                 value={data.faq.title}
                 onChange={(title) =>
                   setTransfers({ ...data, faq: { ...data.faq, title } })
-                }
-              />
-              <LocalizedInput
-                label="Текст кнопки «Все вопросы»"
-                value={data.faq.more}
-                onChange={(more) =>
-                  setTransfers({ ...data, faq: { ...data.faq, more } })
                 }
               />
             </div>

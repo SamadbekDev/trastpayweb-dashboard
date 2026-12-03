@@ -26,8 +26,9 @@ export type SectionIconName =
   | "gift"
   | "news"
   | "calc"
-  | "wallet"
-  | "pin";
+  | "pin"
+  | "briefcase"
+  | "folder";
 
 export const SECTION_GROUPS: ReadonlyArray<{
   id: SectionGroup;
@@ -44,24 +45,14 @@ export const SECTION_GROUPS: ReadonlyArray<{
  * Keep in sync with the homepage app routes.
  */
 export const SECTION_META: Record<SectionKey, SectionMeta> = {
-  header: {
-    group: "global",
-    sitePath: null,
-    icon: "layout",
-    description: {
-      ru: "Логотип и кнопки в верхней части каждой страницы.",
-      en: "Logo and buttons at the top of every page.",
-      uz: "Har bir sahifa tepasidagi logotip va tugmalar.",
-    },
-  },
   footer: {
     group: "global",
     sitePath: null,
     icon: "layout",
     description: {
-      ru: "Ссылки, контакты и соцсети внизу каждой страницы.",
-      en: "Links, contacts and social networks at the bottom of every page.",
-      uz: "Har bir sahifa pastidagi havolalar, kontaktlar va ijtimoiy tarmoqlar.",
+      ru: "Телефоны, соцсети и реквизиты банка: подвал, телефон в шапке и страница «Контакты».",
+      en: "Phones, social networks and bank requisites: footer, header phone and the Contacts page.",
+      uz: "Telefonlar, ijtimoiy tarmoqlar va bank rekvizitlari: pastki qism, sarlavhadagi telefon va «Kontaktlar» sahifasi.",
     },
   },
   hero: {
@@ -69,9 +60,9 @@ export const SECTION_META: Record<SectionKey, SectionMeta> = {
     sitePath: "/",
     icon: "image",
     description: {
-      ru: "Большой баннер в самом верху главной страницы.",
-      en: "The large banner at the very top of the home page.",
-      uz: "Bosh sahifaning eng tepasidagi katta banner.",
+      ru: "Большой баннер главной: заголовок, кнопка, две карточки и рейтинг банка.",
+      en: "Home banner: title, button, two cards and the bank rating.",
+      uz: "Bosh banner: sarlavha, tugma, ikki kartochka va bank reytingi.",
     },
   },
   products: {
@@ -89,9 +80,9 @@ export const SECTION_META: Record<SectionKey, SectionMeta> = {
     sitePath: "/",
     icon: "currency",
     description: {
-      ru: "Курсы покупки и продажи валют.",
-      en: "Currency buy and sell rates.",
-      uz: "Valyutalarni sotib olish va sotish kurslari.",
+      ru: "Курсы покупки, продажи и ЦБ — на главной и на странице «Курсы валют».",
+      en: "Buy, sell and CBU rates — on the home page and the Exchange rates page.",
+      uz: "Sotib olish, sotish va MB kurslari — bosh sahifada va «Valyuta kurslari» sahifasida.",
     },
   },
   offers: {
@@ -106,12 +97,12 @@ export const SECTION_META: Record<SectionKey, SectionMeta> = {
   },
   news: {
     group: "home",
-    sitePath: "/",
+    sitePath: "/press-tsentr",
     icon: "news",
     description: {
-      ru: "Новости банка на главной странице.",
-      en: "Bank news on the home page.",
-      uz: "Bosh sahifadagi bank yangiliklari.",
+      ru: "Все новости, объявления и продажа имущества: пресс-центр, страница каждой новости и слайдер на главной.",
+      en: "All news, announcements and property sales: press centre, a page per item and the home page slider.",
+      uz: "Barcha yangiliklar, e’lonlar va mulk sotuvi: press-markaz, har bir yangilik sahifasi va bosh sahifadagi slayder.",
     },
   },
   calculator: {
@@ -119,19 +110,9 @@ export const SECTION_META: Record<SectionKey, SectionMeta> = {
     sitePath: "/",
     icon: "calc",
     description: {
-      ru: "Калькулятор на главной: подписи, поля и кнопки.",
-      en: "Home page calculator: captions, fields and buttons.",
-      uz: "Bosh sahifadagi kalkulyator: yozuvlar, maydonlar va tugmalar.",
-    },
-  },
-  trastpay: {
-    group: "home",
-    sitePath: "/",
-    icon: "wallet",
-    description: {
-      ru: "Блок о платёжном приложении Trastpay.",
-      en: "The Trastpay payment app block.",
-      uz: "Trastpay to‘lov ilovasi haqidagi blok.",
+      ru: "Калькулятор на главной: ставки, суммы и сроки вкладов, кредитов, автокредита и ипотеки.",
+      en: "Home calculator: rates, amounts and terms of deposits, loans, car loans and mortgages.",
+      uz: "Bosh sahifadagi kalkulyator: omonat, kredit, avtokredit va ipoteka stavkalari, summalari va muddatlari.",
     },
   },
   deposits: {
@@ -199,9 +180,69 @@ export const SECTION_META: Record<SectionKey, SectionMeta> = {
     sitePath: "/filialy",
     icon: "pin",
     description: {
-      ru: "Филиалы, банкоматы, адреса и часы работы.",
-      en: "Branches, ATMs, addresses and opening hours.",
-      uz: "Filiallar, bankomatlar, manzillar va ish vaqti.",
+      ru: "Единый список офисов и банкоматов: карта, справочник, страницы продуктов и «Контакты».",
+      en: "One list of offices and ATMs: map, directory, product pages and Contacts.",
+      uz: "Ofis va bankomatlarning yagona ro‘yxati: xarita, ma’lumotnoma, mahsulot sahifalari va «Kontaktlar».",
+    },
+  },
+  vacancies: {
+    group: "services",
+    sitePath: "/vakansii",
+    icon: "briefcase",
+    description: {
+      ru: "Открытые вакансии, критерии отбора и анкета банка.",
+      en: "Open vacancies, selection criteria and the application form.",
+      uz: "Bo‘sh ish o‘rinlari, tanlov mezonlari va bank anketasi.",
+    },
+  },
+  documents: {
+    group: "services",
+    sitePath: "/dokumenty",
+    icon: "folder",
+    description: {
+      ru: "Нормативные документы, открытые данные и бланки договоров (с файлами PDF/Word).",
+      en: "Regulatory documents, open data and contract forms (with PDF/Word files).",
+      uz: "Me’yoriy hujjatlar, ochiq ma’lumotlar va shartnoma blankalari (PDF/Word fayllari bilan).",
+    },
+  },
+  business: {
+    group: "services",
+    sitePath: "/biznes",
+    icon: "briefcase",
+    description: {
+      ru: "Продукты для юрлиц и ИП, страницы продуктов, корпоративные карты, тарифы РКО и каталог кредитов для бизнеса.",
+      en: "Products for companies, product pages, corporate cards, cash-service plans and the business loans catalog.",
+      uz: "Yuridik shaxslar va YaTT mahsulotlari, mahsulot sahifalari, korporativ kartalar, HKK tariflari va biznes kreditlari katalogi.",
+    },
+  },
+  about: {
+    group: "services",
+    sitePath: "/o-banke",
+    icon: "layout",
+    description: {
+      ru: "Правление (приём и телефоны), кредитные рейтинги, бизнес-план, устав и правоустанавливающие документы.",
+      en: "Management board (reception hours, phones), credit ratings, business plan, charter and legal documents.",
+      uz: "Boshqaruv (qabul vaqti va telefonlar), kredit reytinglari, biznes-reja, ustav va huquqiy hujjatlar.",
+    },
+  },
+  investors: {
+    group: "services",
+    sitePath: "/aktsioneram",
+    icon: "coins",
+    description: {
+      ru: "Отчётность, отчёты эмитента, капитал, дивиденды, Наблюдательный совет, собрания и существенные факты.",
+      en: "Financial and issuer reports, capital, dividends, supervisory board, meetings and material facts.",
+      uz: "Moliyaviy va emitent hisobotlari, kapital, dividendlar, Kuzatuv kengashi, yig‘ilishlar va muhim faktlar.",
+    },
+  },
+  appeals: {
+    group: "services",
+    sitePath: "/obrashcheniya",
+    icon: "send",
+    description: {
+      ru: "График приёма граждан руководством и статистика обращений.",
+      en: "Management reception schedule and appeal statistics.",
+      uz: "Rahbariyatning fuqarolarni qabul qilish jadvali va murojaatlar statistikasi.",
     },
   },
 };

@@ -11,9 +11,6 @@ export type TransferSystemFilter = "all" | "cis" | "world";
 export type TransferSystemItem = {
   id: string;
   name: string;
-  initials: string;
-  logoBg: string;
-  logoColor: string;
   tag: LocalizedString;
   tagTone: "muted" | "blue";
   filter: TransferSystemFilter[];
@@ -64,7 +61,6 @@ export type TransfersContent = {
       href: string;
     }>;
   };
-  systemsBgImage: string;
   systemsTitle: LocalizedString;
   systemsSubtitle: LocalizedString;
   systems: TransferSystemItem[];
@@ -76,23 +72,20 @@ export type TransfersContent = {
     columns: LocalizedString[];
     rows: Array<{ id: string; cells: string[] }>;
     footnote: LocalizedString;
+    /** Warning under the table. */
+    warning: LocalizedString;
+    /** Tariff document (PDF upload or link) under the table. */
+    docTitle: LocalizedString;
+    docMeta: LocalizedString;
+    docHref: string;
   };
   faq: {
     title: LocalizedString;
-    more: LocalizedString;
     items: Array<{
       id: string;
       q: LocalizedString;
       a: LocalizedString;
     }>;
-  };
-  appBanner: {
-    title: LocalizedString;
-    text: LocalizedString;
-    primary: LocalizedString;
-    primaryHref: string;
-    secondary: LocalizedString;
-    secondaryHref: string;
   };
 };
 
@@ -201,8 +194,6 @@ export function createDefaultTransfers(): TransfersContent {
         "http://localhost:4000/api/media/3615438750bd4789ac9d713108f3f0a2",
       steps: [],
     },
-    systemsBgImage:
-      "http://localhost:4000/api/media/83b1199d443a43efb51d7a09fbb65a42",
     systemsTitle: loc("Системы переводов", "O‘tkazma tizimlari", "Transfer systems"),
     systemsSubtitle: loc(
       "Выберите систему по стране получателя, скорости и комиссии",
@@ -235,31 +226,14 @@ export function createDefaultTransfers(): TransfersContent {
         "Tariflarni bank filialida aniqlashtiring.",
         "Check tariffs at a bank branch."
       ),
+      warning: loc(""),
+      docTitle: loc("Тарифы на международные переводы", "Xalqaro o‘tkazmalar tariflari", "International transfer fees"),
+      docMeta: loc("PDF", "PDF", "PDF"),
+      docHref: "",
     },
     faq: {
       title: loc("Частые вопросы", "Ko‘p beriladigan savollar", "FAQ"),
-      more: loc("Все вопросы", "Barcha savollar", "All questions"),
       items: [],
-    },
-    appBanner: {
-      title: loc(
-        "Мобильное приложение на ваш смартфон",
-        "Mobil ilova",
-        "Mobile app for your smartphone"
-      ),
-      text: loc(
-        "Переводы, открытие счетов и вкладов, инвестиции и много другое - в вашем смартфоне",
-        "O‘tkazmalar, hisob va omonatlar — smartfoningizda",
-        "Transfers, accounts and deposits in your smartphone"
-      ),
-      primary: loc("Скачать приложение", "Yuklab olish", "Download app"),
-      primaryHref: "#",
-      secondary: loc(
-        "Посмотреть все предложения",
-        "Barcha takliflar",
-        "View all offers"
-      ),
-      secondaryHref: "/",
     },
   };
 }

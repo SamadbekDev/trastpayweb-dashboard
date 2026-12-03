@@ -6,7 +6,6 @@ import {
   useDisplayL,
   fromPlain,
   type CardDetails,
-  type CardProduct,
   type CardsConfig,
 } from "@/modules/content";
 import { createDefaultCards } from "@/modules/content/defaultCards";
@@ -16,13 +15,12 @@ import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
 
-type CardTab = "hero" | "steps" | "virtual" | "offices";
+type CardTab = "hero" | "steps" | "faq";
 
 const CARD_TABS: ReadonlyArray<{ id: CardTab; label: string }> = [
   { id: "hero", label: "Hero и условия" },
-  { id: "steps", label: "Шаги и похожие" },
-  { id: "virtual", label: "Виртуальная карта" },
-  { id: "offices", label: "Офисы и FAQ" },
+  { id: "steps", label: "Шаги" },
+  { id: "faq", label: "FAQ" },
 ];
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -38,6 +36,10 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 type Props = { productId: string };
 
+/**
+ * Texts of one card page. Breadcrumbs, «Вам также подойдёт», the virtual-card block
+ * and the offices map are built by the site (offices from «Офисы и банкоматы»).
+ */
 export function CardDetailSection({ productId }: Props) {
   const { content, setContent } = useContent();
   const { t } = useI18n();
@@ -50,7 +52,7 @@ export function CardDetailSection({ productId }: Props) {
 
   const details: CardDetails =
     (product.details as CardDetails | undefined) ??
-    createCardDetailsFromProduct(product, section.products);
+    createCardDetailsFromProduct(product);
 
   function patchDetails(next: Partial<CardDetails>) {
     const merged = { ...details, ...next };
@@ -65,14 +67,6 @@ export function CardDetailSection({ productId }: Props) {
           return { ...item, image, details: merged };
         }),
       },
-    });
-  }
-
-  function patchSuggested(id: string, next: Partial<CardProduct>) {
-    patchDetails({
-      suggested: details.suggested.map((item) =>
-        item.id === id ? { ...item, ...next } : item
-      ),
     });
   }
 
@@ -163,62 +157,6 @@ export function CardDetailSection({ productId }: Props) {
               + Буллет
             </button>
           </div>
-        </Block>
-
-        <Block title="Хлебные крошки">
-          {details.breadcrumbs.map((item, index) => (
-            <div key={index} className="grid gap-2 sm:grid-cols-[1fr_180px_auto]">
-              <LocalizedInput
-                label={`Label ${index + 1}`}
-                value={item.label}
-                onChange={(label) =>
-                  patchDetails({
-                    breadcrumbs: details.breadcrumbs.map((crumb, i) =>
-                      i === index ? { ...crumb, label } : crumb
-                    ),
-                  })
-                }
-              />
-              <DynamicField label="Ссылка">
-                <input
-                  className="field text-sm"
-                  value={item.href ?? ""}
-                  onChange={(e) =>
-                    patchDetails({
-                      breadcrumbs: details.breadcrumbs.map((crumb, i) =>
-                        i === index ? { ...crumb, href: e.target.value } : crumb
-                      ),
-                    })
-                  }
-                />
-              </DynamicField>
-              <button
-                type="button"
-                className="btn-danger self-end"
-                onClick={() =>
-                  patchDetails({
-                    breadcrumbs: details.breadcrumbs.filter((_, i) => i !== index),
-                  })
-                }
-              >
-                Удалить
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() =>
-              patchDetails({
-                breadcrumbs: [
-                  ...details.breadcrumbs,
-                  { label: fromPlain(""), href: "" },
-                ],
-              })
-            }
-          >
-            + Крошка
-          </button>
         </Block>
 
         <Block title={t("depositBlockHighlights")}>
@@ -348,266 +286,16 @@ export function CardDetailSection({ productId }: Props) {
           </button>
         </Block>
 
-        <Block title="Вам также подойдет">
-          <LocalizedInput
-            label="Заголовок"
-            value={details.suggestedTitle}
-            onChange={(suggestedTitle) => patchDetails({ suggestedTitle })}
-          />
-          {details.suggested.map((item, index) => (
-            <div key={item.id} className="space-y-2 rounded-lg bg-slate-50 p-3">
-              <p className="text-[10px] font-semibold uppercase text-slate-400">
-                Карта {index + 1}
-              </p>
-              <SectionImage
-                className="h-28 w-40"
-                label="Изображение"
-                src={item.image}
-                onChange={(image) => patchSuggested(item.id, { image })}
-              />
-              <LocalizedInput
-                label="Заголовок"
-                value={item.title}
-                onChange={(title) => patchSuggested(item.id, { title })}
-              />
-              <div className="grid gap-2 sm:grid-cols-2">
-                <LocalizedInput
-                  label="Ставка"
-                  value={item.rate}
-                  onChange={(rate) => patchSuggested(item.id, { rate })}
-                />
-                <LocalizedInput
-                  label="Подпись ставки"
-                  value={item.rateLabel}
-                  onChange={(rateLabel) => patchSuggested(item.id, { rateLabel })}
-                />
-                <LocalizedInput
-                  label="Сумма"
-                  value={item.amount}
-                  onChange={(amount) => patchSuggested(item.id, { amount })}
-                />
-                <LocalizedInput
-                  label="Подпись суммы"
-                  value={item.amountLabel}
-                  onChange={(amountLabel) =>
-                    patchSuggested(item.id, { amountLabel })
-                  }
-                />
-                <LocalizedInput
-                  label="Срок"
-                  value={item.term}
-                  onChange={(term) => patchSuggested(item.id, { term })}
-                />
-                <LocalizedInput
-                  label="Подпись срока"
-                  value={item.termLabel}
-                  onChange={(termLabel) => patchSuggested(item.id, { termLabel })}
-                />
-              </div>
-              <DynamicField label="Ссылка">
-                <input
-                  className="field text-sm"
-                  value={item.primaryHref || ""}
-                  onChange={(e) =>
-                    patchSuggested(item.id, { primaryHref: e.target.value })
-                  }
-                />
-              </DynamicField>
-              <button
-                type="button"
-                className="btn-danger"
-                onClick={() =>
-                  patchDetails({
-                    suggested: details.suggested.filter((card) => card.id !== item.id),
-                  })
-                }
-              >
-                Удалить
-              </button>
-            </div>
-          ))}
-        </Block>
           </>
         )}
 
-        {tab === "virtual" && (
+        {tab === "faq" && (
           <>
-        <Block title="Виртуальная карта">
-          <LocalizedInput
-            label="Заголовок"
-            multiline
-            value={details.virtualOnline.title}
-            onChange={(title) =>
-              patchDetails({
-                virtualOnline: { ...details.virtualOnline, title },
-              })
-            }
-          />
-          <LocalizedInput
-            label="Подзаголовок"
-            multiline
-            value={details.virtualOnline.subtitle}
-            onChange={(subtitle) =>
-              patchDetails({
-                virtualOnline: { ...details.virtualOnline, subtitle },
-              })
-            }
-          />
-          <SectionImage
-            className="h-28 w-40"
-            label="Картинка"
-            src={details.virtualOnline.image}
-            onChange={(image) =>
-              patchDetails({
-                virtualOnline: { ...details.virtualOnline, image },
-              })
-            }
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <LocalizedInput
-              label="Текст кнопки"
-              value={details.virtualOnline.ctaText}
-              onChange={(ctaText) =>
-                patchDetails({
-                  virtualOnline: { ...details.virtualOnline, ctaText },
-                })
-              }
-            />
-            <DynamicField label="Ссылка кнопки">
-              <input
-                className="field"
-                value={details.virtualOnline.ctaHref ?? ""}
-                onChange={(e) =>
-                  patchDetails({
-                    virtualOnline: {
-                      ...details.virtualOnline,
-                      ctaHref: e.target.value,
-                    },
-                  })
-                }
-              />
-            </DynamicField>
-          </div>
-        </Block>
-          </>
-        )}
-
-        {tab === "offices" && (
-          <>
-        <Block title={t("depositBlockOffices")}>
-          <LocalizedInput
-            label="Заголовок"
-            value={details.officesTitle ?? fromPlain("")}
-            onChange={(officesTitle) => patchDetails({ officesTitle })}
-          />
-          <LocalizedInput
-            label="Город"
-            value={details.city ?? fromPlain("")}
-            onChange={(city) => patchDetails({ city })}
-          />
-          <DynamicField label="Ссылка на карту (embed)">
-            <input
-              className="field"
-              value={details.mapEmbedUrl ?? ""}
-              onChange={(e) => patchDetails({ mapEmbedUrl: e.target.value })}
-            />
-          </DynamicField>
-          <p className="text-[10px] font-semibold uppercase text-slate-400">
-            Отделения
-          </p>
-          {(details.offices ?? []).map((item, index) => (
-            <OfficeFields
-              key={item.id}
-              index={index}
-              item={item}
-              onChange={(next) =>
-                patchDetails({
-                  offices: (details.offices ?? []).map((office) =>
-                    office.id === item.id ? next : office
-                  ),
-                })
-              }
-              onDelete={() =>
-                patchDetails({
-                  offices: (details.offices ?? []).filter(
-                    (office) => office.id !== item.id
-                  ),
-                })
-              }
-            />
-          ))}
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() =>
-              patchDetails({
-                offices: [
-                  ...(details.offices ?? []),
-                  {
-                    id: createItemId("of"),
-                    name: fromPlain(""),
-                    address: fromPlain(""),
-                    hours: fromPlain(""),
-                  },
-                ],
-              })
-            }
-          >
-            {t("depositAddOffice")}
-          </button>
-          <p className="pt-2 text-[10px] font-semibold uppercase text-slate-400">
-            Банкоматы
-          </p>
-          {(details.atms ?? []).map((item, index) => (
-            <OfficeFields
-              key={item.id}
-              index={index}
-              item={item}
-              onChange={(next) =>
-                patchDetails({
-                  atms: (details.atms ?? []).map((atm) =>
-                    atm.id === item.id ? next : atm
-                  ),
-                })
-              }
-              onDelete={() =>
-                patchDetails({
-                  atms: (details.atms ?? []).filter((atm) => atm.id !== item.id),
-                })
-              }
-            />
-          ))}
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() =>
-              patchDetails({
-                atms: [
-                  ...(details.atms ?? []),
-                  {
-                    id: createItemId("atm"),
-                    name: fromPlain(""),
-                    address: fromPlain(""),
-                    hours: fromPlain(""),
-                  },
-                ],
-              })
-            }
-          >
-            {t("depositAddAtm")}
-          </button>
-        </Block>
-
         <Block title={t("depositBlockFaq")}>
           <LocalizedInput
             label="Заголовок"
             value={details.faqTitle}
             onChange={(faqTitle) => patchDetails({ faqTitle })}
-          />
-          <LocalizedInput
-            label="Текст «Подробнее»"
-            value={details.faqMoreText}
-            onChange={(faqMoreText) => patchDetails({ faqMoreText })}
           />
           {details.faq.map((item, index) => (
             <div key={item.id} className="space-y-2 rounded-lg bg-slate-50 p-3">
@@ -718,41 +406,6 @@ function StepFields({
           onChange={(e) => onChange({ ...item, href: e.target.value })}
         />
       </DynamicField>
-      <button type="button" className="btn-danger" onClick={onDelete}>
-        Удалить
-      </button>
-    </div>
-  );
-}
-
-function OfficeFields({
-  item,
-  index,
-  onChange,
-  onDelete,
-}: {
-  item: NonNullable<CardDetails["offices"]>[number];
-  index: number;
-  onChange: (next: NonNullable<CardDetails["offices"]>[number]) => void;
-  onDelete: () => void;
-}) {
-  return (
-    <div className="space-y-2 rounded-lg bg-slate-50 p-3">
-      <LocalizedInput
-        label={`Name ${index + 1}`}
-        value={item.name}
-        onChange={(name) => onChange({ ...item, name })}
-      />
-      <LocalizedInput
-        label="Адрес"
-        value={item.address}
-        onChange={(address) => onChange({ ...item, address })}
-      />
-      <LocalizedInput
-        label="Часы работы"
-        value={item.hours}
-        onChange={(hours) => onChange({ ...item, hours })}
-      />
       <button type="button" className="btn-danger" onClick={onDelete}>
         Удалить
       </button>

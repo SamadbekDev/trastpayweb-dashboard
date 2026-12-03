@@ -29,28 +29,15 @@ export function createEmptyDepositDetails(): DepositDetails {
     stepsSubtitle: emptyL(),
     stepsCta: emptyL(),
     stepsCtaHref: "#calculator",
-    stepsBannerImage: "",
     steps: [],
     calculatorTitle: emptyL(),
     calculatorRate: 0,
     calculatorRateCaption: emptyL(),
-    calculatorImage: "",
-    calculatorChannels: [
-      {
-        id: "online",
-        label: t("Онлайн вклад", "Onlayn omonat", "Online deposit"),
-      },
-      {
-        id: "office",
-        label: t("В отделении офиса", "Ofisda", "At a branch"),
-      },
-    ],
     calculatorTerms: [],
     calculatorMin: 0,
     calculatorMax: 0,
     calculatorDefault: 0,
     calculatorCurrency: "UZS",
-    suggested: [],
     infoTitle: t(
       "Полезная информация",
       "Foydali ma’lumot",
@@ -139,8 +126,6 @@ export function createEmptyDepositDetails(): DepositDetails {
         ],
       },
     ],
-    conditionsTitle: emptyL(),
-    conditions: [],
     documentsTitle: t(
       "Документы и образцы",
       "Hujjatlar va namunalar",
@@ -178,15 +163,8 @@ export function createEmptyDepositDetails(): DepositDetails {
         href: "#",
       },
     ],
-    documentLinks: [],
-    officesTitle: emptyL(),
-    city: emptyL(),
-    offices: [],
-    atms: [],
-    mapEmbedUrl: "",
     faqTitle: emptyL(),
     faq: [],
-    faqMoreText: emptyL(),
   };
 }
 
@@ -201,29 +179,29 @@ export function createDepositDetailsFromProduct(
     ...createEmptyDepositDetails(),
     heroTitle: product.title,
     heroSubtitle: product.description,
-    heroPrimaryCta: product.primaryCta,
-    heroPrimaryHref: product.primaryHref ?? "",
-    heroSecondaryCta: product.secondaryCta,
-    heroSecondaryHref: product.secondaryHref ?? "",
+    heroPrimaryCta: t("Открыть вклад", "Omonat ochish", "Open a deposit"),
+    heroPrimaryHref: "#calculator",
+    heroSecondaryCta: t("Подробнее", "Batafsil", "Details"),
+    heroSecondaryHref: "#info",
     heroImage: product.image,
     highlights: [
       {
         id: "rate",
         icon: "rate",
         value: product.rate,
-        label: product.rateLabel,
+        label: t("Ставка, годовых", "Yillik stavka", "Annual rate"),
       },
       {
         id: "amount",
         icon: "amount",
         value: product.amount,
-        label: product.amountLabel,
+        label: t("Сумма вклада", "Omonat summasi", "Deposit amount"),
       },
       {
         id: "term",
         icon: "term",
         value: product.term,
-        label: product.termLabel,
+        label: t("Срок", "Muddat", "Term"),
       },
     ],
     calculatorRate: rate,
@@ -231,7 +209,6 @@ export function createDepositDetailsFromProduct(
     calculatorMin: isFx ? 500 : 500_000,
     calculatorMax: isFx ? 1_000_000 : 5_000_000_000,
     calculatorDefault: isFx ? 10_000 : 100_000_000,
-    calculatorImage: product.image,
     calculatorTerms: [{ id: String(months), months, rate }],
   };
 }

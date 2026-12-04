@@ -5,6 +5,7 @@ import { useContent, fromPlain, type LocalizedString } from "@/modules/content";
 import type { CreditsContent } from "@/modules/content/defaultCredits";
 import { createDefaultCredits } from "@/modules/content/defaultCredits";
 import { LocalizedInput } from "./LocalizedInput";
+import { BenefitIconSelect } from "./BenefitIconSelect";
 import { DynamicField, FileField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
 
 type CreditTab = "card" | "calculator" | "info" | "faq";
@@ -19,7 +20,7 @@ const CREDIT_TABS: ReadonlyArray<{ id: CreditTab; label: string }> = [
 type CreditsPage = CreditsContent["pages"]["mortgage"];
 type MicroPage = CreditsContent["pages"]["micro"];
 type TextItem = { id: string; title: LocalizedString; text: LocalizedString };
-type PhotoItem = TextItem & { image?: string };
+type PhotoItem = TextItem & { image?: string; icon?: string };
 type StepItem = TextItem & { link?: TextItem["title"]; href?: string };
 type RequirementBlock = CreditsPage["requirements"][number];
 type CalcBrand = CreditsContent["pages"]["auto"]["calculator"]["brands"][number] & {
@@ -192,6 +193,7 @@ export function CreditDetailSection({ productId }: { productId: string }) {
         title={isMicro ? "Программы микрозайма — карточки" : "Почему удобно — карточки"}
         items={page.benefits}
         withImage
+        withIcon
         onChange={(id, next) => updateItems("benefits", id, next)}
         onRemove={(id) => save({ ...page, benefits: page.benefits.filter((item) => item.id !== id) })}
         onAdd={() =>
@@ -807,15 +809,18 @@ function ListEditor({
   onRemove,
   withImage,
   withLink,
+  withIcon,
   max,
 }: {
   title: string;
-  items: Array<TextItem & { image?: string; href?: string; link?: TextItem["title"] }>;
-  onChange: (id: string, next: Partial<TextItem & { image?: string; href?: string; link?: TextItem["title"] }>) => void;
+  items: Array<TextItem & { image?: string; href?: string; link?: TextItem["title"]; icon?: string }>;
+  onChange: (id: string, next: Partial<TextItem & { image?: string; href?: string; link?: TextItem["title"]; icon?: string }>) => void;
   onAdd: () => void;
   onRemove?: (id: string) => void;
   withImage?: boolean;
   withLink?: boolean;
+  /** icon of the card when it has no picture (empty = picked from the wording) */
+  withIcon?: boolean;
   max?: number;
 }) {
   const canAdd = max == null || items.length < max;
@@ -846,10 +851,15 @@ function ListEditor({
                 </DynamicField>
               </div>
             )}
+            {withIcon && (
+              <div className="mt-2 md:w-1/2">
+                <BenefitIconSelect value={item.icon} onChange={(icon) => onChange(item.id, { icon })} />
+              </div>
+            )}
             {withImage && (
               <SectionImage
                 className="mt-2 h-28 w-40"
-                label="Картинка"
+                label={withIcon ? "Картинка (вместо иконки)" : "Картинка"}
                 src={item.image || ""}
                 onChange={(image) => onChange(item.id, { image })}
               />

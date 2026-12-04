@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useContent, useDisplayL, fromPlain } from "@/modules/content";
-import type { CardCategory, CardProduct, LocalizedString } from "@/modules/content";
+import type { CardCategory, CardProduct, CardVirtualOnline, LocalizedString } from "@/modules/content";
 import { createDefaultCards } from "@/modules/content/defaultCards";
+import { createDefaultVirtualOnline } from "@/modules/content/defaultVirtualOnline";
+import { StepFields } from "./CardDetailSection";
 import { createItemId } from "./createItemId";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionImage, SectionFrame, SectionTabs } from "./primitives";
@@ -13,7 +15,12 @@ type CardsSectionData = {
   title: LocalizedString;
   groups: { id: string; title: LocalizedString; badge: LocalizedString }[];
   products: CardProduct[];
+  virtualOnline?: CardVirtualOnline;
 };
+
+/** Site-images slot that holds the «Виртуальная карта онлайн» picture. */
+const VIRTUAL_IMAGE_SLOT = "cards.virtualOnline";
+type SiteImages = { items?: { id: string; image: string }[] };
 
 const CATEGORIES: { id: CardCategory; label: string }[] = [
   { id: "sum", label: "Суммовые" },
@@ -78,7 +85,21 @@ export function CardsSection() {
     });
   }
 
-  const [sectionTab, setSectionTab] = useState<"products" | "filters" | "groups">("products");
+  const [sectionTab, setSectionTab] = useState<"products" | "filters" | "groups" | "virtual">("products");
+
+  // «Виртуальная карта онлайн»: texts live in cards.virtualOnline, the picture in the site-images slot
+  const virtual = section.virtualOnline ?? createDefaultVirtualOnline();
+  const patchVirtual = (p: Partial<CardVirtualOnline>) => patch({ virtualOnline: { ...virtual, ...p } });
+  const siteImages = (content.siteImages ?? {}) as SiteImages;
+  const virtualSlot = siteImages.items?.find((s) => s.id === VIRTUAL_IMAGE_SLOT);
+  const setVirtualImage = (image: string) =>
+    setContent({
+      ...content,
+      siteImages: {
+        ...siteImages,
+        items: (siteImages.items ?? []).map((s) => (s.id === VIRTUAL_IMAGE_SLOT ? { ...s, image } : s)),
+      },
+    });
 
   return (
     <SectionFrame title={d(section.title) || "Карты"}>
@@ -87,10 +108,96 @@ export function CardsSection() {
           { id: "products", label: "Карты" },
           { id: "groups", label: "Группы" },
           { id: "filters", label: "Заголовок" },
+          { id: "virtual", label: "Виртуальная карта" },
         ]}
         active={sectionTab}
         onChange={setSectionTab}
       />
+      {sectionTab === "virtual" && (
+        <div className="space-y-4">
+          <p className="text-sm text-slate-500">
+            Блок «Виртуальная карта онлайн» внизу страницы каждой карты.
+          </p>
+          <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+            <LocalizedInput
+              label="Заголовок"
+              className="field text-xl font-bold"
+              value={virtual.title}
+              onChange={(title) => patchVirtual({ title })}
+            />
+            <LocalizedInput
+              label="Подзаголовок"
+              multiline
+              value={virtual.subtitle}
+              onChange={(subtitle) => patchVirtual({ subtitle })}
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <LocalizedInput
+                label="Текст кнопки"
+                value={virtual.ctaText}
+                onChange={(ctaText) => patchVirtual({ ctaText })}
+              />
+              <DynamicField label="Ссылка кнопки">
+                <input
+                  className="field"
+                  value={virtual.ctaHref}
+                  onChange={(e) => patchVirtual({ ctaHref: e.target.value })}
+                />
+              </DynamicField>
+            </div>
+            {virtualSlot ? (
+              <SectionImage
+                className="h-44 w-full"
+                fit="contain"
+                label="Картинка (пусто — без картинки)"
+                src={virtualSlot.image}
+                onChange={setVirtualImage}
+              />
+            ) : (
+              <p className="text-sm text-slate-500">Картинка появится здесь после перезапуска API.</p>
+            )}
+          </div>
+          <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+            <LocalizedInput
+              label="Заголовок шагов"
+              value={virtual.stepsTitle}
+              onChange={(stepsTitle) => patchVirtual({ stepsTitle })}
+            />
+            {virtual.steps.map((step, index) => (
+              <StepFields
+                key={step.id}
+                index={index}
+                item={step}
+                onChange={(next) =>
+                  patchVirtual({ steps: virtual.steps.map((s) => (s.id === step.id ? next : s)) })
+                }
+                onDelete={() => patchVirtual({ steps: virtual.steps.filter((s) => s.id !== step.id) })}
+              />
+            ))}
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                patchVirtual({
+                  steps: [
+                    ...virtual.steps,
+                    {
+                      id: createItemId("vstep"),
+                      number: String(virtual.steps.length + 1),
+                      title: fromPlain(""),
+                      description: fromPlain(""),
+                      linkText: fromPlain(""),
+                      href: "",
+                    },
+                  ],
+                })
+              }
+            >
+              + Шаг
+            </button>
+          </div>
+        </div>
+      )}
       {sectionTab === "filters" && (
         <>
       <div className="mb-4">

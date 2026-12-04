@@ -12,6 +12,7 @@ import { createDefaultCards } from "@/modules/content/defaultCards";
 import { createCardDetailsFromProduct } from "@/modules/content/emptyCardDetails";
 import { useI18n } from "@/i18n/useI18n";
 import { createItemId } from "./createItemId";
+import { BenefitIconSelect } from "./BenefitIconSelect";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
 
@@ -165,19 +166,16 @@ export function CardDetailSection({ productId }: Props) {
               key={item.id}
               className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-2"
             >
-              <DynamicField label="Иконка">
-                <input
-                  className="field text-sm"
-                  value={item.icon}
-                  onChange={(e) =>
-                    patchDetails({
-                      highlights: details.highlights.map((h) =>
-                        h.id === item.id ? { ...h, icon: e.target.value } : h
-                      ),
-                    })
-                  }
-                />
-              </DynamicField>
+              <BenefitIconSelect
+                value={item.icon}
+                onChange={(icon) =>
+                  patchDetails({
+                    highlights: details.highlights.map((h) =>
+                      h.id === item.id ? { ...h, icon } : h
+                    ),
+                  })
+                }
+              />
               <LocalizedInput
                 label={`Value ${index + 1}`}
                 value={item.value}
@@ -222,7 +220,7 @@ export function CardDetailSection({ productId }: Props) {
                   ...details.highlights,
                   {
                     id: createItemId("hl"),
-                    icon: "rate",
+                    icon: "",
                     value: fromPlain(""),
                     label: fromPlain(""),
                   },
@@ -361,7 +359,7 @@ export function CardDetailSection({ productId }: Props) {
   );
 }
 
-function StepFields({
+export function StepFields({
   item,
   index,
   onChange,

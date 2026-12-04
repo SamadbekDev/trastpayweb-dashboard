@@ -18,10 +18,6 @@ type CardsSectionData = {
   virtualOnline?: CardVirtualOnline;
 };
 
-/** Site-images slot that holds the «Виртуальная карта онлайн» picture. */
-const VIRTUAL_IMAGE_SLOT = "cards.virtualOnline";
-type SiteImages = { items?: { id: string; image: string }[] };
-
 const CATEGORIES: { id: CardCategory; label: string }[] = [
   { id: "sum", label: "Суммовые" },
   { id: "fx", label: "Валютные" },
@@ -87,19 +83,9 @@ export function CardsSection() {
 
   const [sectionTab, setSectionTab] = useState<"products" | "filters" | "groups" | "virtual">("products");
 
-  // «Виртуальная карта онлайн»: texts live in cards.virtualOnline, the picture in the site-images slot
+  // «Виртуальная карта онлайн»: texts live in cards.virtualOnline (the picture is the site's bundled one)
   const virtual = section.virtualOnline ?? createDefaultVirtualOnline();
   const patchVirtual = (p: Partial<CardVirtualOnline>) => patch({ virtualOnline: { ...virtual, ...p } });
-  const siteImages = (content.siteImages ?? {}) as SiteImages;
-  const virtualSlot = siteImages.items?.find((s) => s.id === VIRTUAL_IMAGE_SLOT);
-  const setVirtualImage = (image: string) =>
-    setContent({
-      ...content,
-      siteImages: {
-        ...siteImages,
-        items: (siteImages.items ?? []).map((s) => (s.id === VIRTUAL_IMAGE_SLOT ? { ...s, image } : s)),
-      },
-    });
 
   return (
     <SectionFrame title={d(section.title) || "Карты"}>
@@ -145,17 +131,6 @@ export function CardsSection() {
                 />
               </DynamicField>
             </div>
-            {virtualSlot ? (
-              <SectionImage
-                className="h-44 w-full"
-                fit="contain"
-                label="Картинка (пусто — без картинки)"
-                src={virtualSlot.image}
-                onChange={setVirtualImage}
-              />
-            ) : (
-              <p className="text-sm text-slate-500">Картинка появится здесь после перезапуска API.</p>
-            )}
           </div>
           <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-slate-200">
             <LocalizedInput

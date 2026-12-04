@@ -443,6 +443,8 @@ export const siteContentSchema = z.object({
   about: z.any().optional(),
   investors: z.any().optional(),
   appeals: z.any().optional(),
+  /** «Изображения сайта»: slot list comes from the API. */
+  siteImages: z.any().optional(),
   /** «Контакты и реквизиты»: footer, header phone and /kontakty. */
   footer: z.object({
     phones: z.array(footerPhoneSchema).default([]),
@@ -540,6 +542,7 @@ export const SECTION_KEYS = [
   "about",
   "investors",
   "appeals",
+  "siteImages",
   "footer",
 ] as const;
 
@@ -565,6 +568,7 @@ export const EDITABLE_SECTION_KEYS = [
   "about",
   "investors",
   "appeals",
+  "siteImages",
   "footer",
 ] as const satisfies readonly SectionKey[];
 

@@ -16,7 +16,6 @@ import { TransfersSection } from "./TransfersSection";
 import { OfficesSection } from "./OfficesSection";
 import { VacanciesSection } from "./VacanciesSection";
 import { DocumentsSection } from "./DocumentsSection";
-import { SiteImagesSection } from "./SiteImagesSection";
 import { AboutSection, AppealsSection, BusinessSection, InvestorsSection } from "./PageSections";
 
 export type SectionConfig = {
@@ -50,7 +49,6 @@ export const SECTION_REGISTRY: SectionConfig[] = [
   { key: "about", editable: true, Component: AboutSection },
   { key: "investors", editable: true, Component: InvestorsSection },
   { key: "appeals", editable: true, Component: AppealsSection },
-  { key: "siteImages", editable: true, Component: SiteImagesSection },
   { key: "footer", editable: true, Component: FooterSection },
 ];
 

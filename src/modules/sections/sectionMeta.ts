@@ -45,16 +45,6 @@ export const SECTION_GROUPS: ReadonlyArray<{
  * Keep in sync with the homepage app routes.
  */
 export const SECTION_META: Record<SectionKey, SectionMeta> = {
-  siteImages: {
-    group: "global",
-    sitePath: null,
-    icon: "image",
-    description: {
-      ru: "Картинки страниц, не входящие в другие разделы: «О банке», «Акционерам», кредиты для бизнеса, превью ссылки.",
-      en: "Page pictures outside the other sections: About, Shareholders, business loans, link preview.",
-      uz: "Boshqa bo‘limlarga kirmaydigan sahifa rasmlari: «Bank haqida», «Aksiyadorlarga», biznes kreditlari, havola rasmi.",
-    },
-  },
   footer: {
     group: "global",
     sitePath: null,

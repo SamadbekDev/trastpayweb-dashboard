@@ -25,7 +25,6 @@ export const SECTION_LABELS_BY_LANG: Record<
     about: "О банке",
     investors: "Акционерам",
     appeals: "Обращения граждан",
-    siteImages: "Изображения сайта",
     footer: "Контакты и реквизиты",
   },
   en: {
@@ -48,7 +47,6 @@ export const SECTION_LABELS_BY_LANG: Record<
     about: "About the bank",
     investors: "Shareholders",
     appeals: "Citizens' appeals",
-    siteImages: "Site images",
     footer: "Contacts & requisites",
   },
   uz: {
@@ -71,7 +69,6 @@ export const SECTION_LABELS_BY_LANG: Record<
     about: "Bank haqida",
     investors: "Aksiyadorlarga",
     appeals: "Fuqarolar murojaatlari",
-    siteImages: "Sayt rasmlari",
     footer: "Kontaktlar va rekvizitlar",
   },
 };

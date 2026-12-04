@@ -11,6 +11,7 @@ import {
 } from "@/modules/content";
 import { useI18n } from "@/i18n/useI18n";
 import { createItemId } from "./createItemId";
+import { BenefitIconSelect } from "./BenefitIconSelect";
 import { LocalizedInput } from "./LocalizedInput";
 import { DynamicField, FileField, SectionFrame, SectionImage, SectionTabs } from "./primitives";
 
@@ -191,19 +192,16 @@ export function DepositDetailSection({ productId }: Props) {
               key={item.id}
               className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-2"
             >
-              <DynamicField label="Иконка">
-                <input
-                  className="field text-sm"
-                  value={item.icon}
-                  onChange={(e) =>
-                    patchDetails({
-                      highlights: details.highlights.map((h) =>
-                        h.id === item.id ? { ...h, icon: e.target.value } : h
-                      ),
-                    })
-                  }
-                />
-              </DynamicField>
+              <BenefitIconSelect
+                value={item.icon}
+                onChange={(icon) =>
+                  patchDetails({
+                    highlights: details.highlights.map((h) =>
+                      h.id === item.id ? { ...h, icon } : h
+                    ),
+                  })
+                }
+              />
               <LocalizedInput
                 label={`Значение ${index + 1}`}
                 value={item.value}
@@ -268,6 +266,11 @@ export function DepositDetailSection({ productId }: Props) {
           <>
         {/* 3. Benefits */}
         <Block title={t("depositBlockBenefits")}>
+          <LocalizedInput
+            label="Заголовок блока (пусто — «Почему удобно»)"
+            value={details.benefitsTitle ?? emptyL()}
+            onChange={(benefitsTitle) => patchDetails({ benefitsTitle })}
+          />
           {details.benefits.map((item, index) => (
             <div
               key={item.id}
@@ -296,42 +299,13 @@ export function DepositDetailSection({ productId }: Props) {
                   })
                 }
               />
-              <LocalizedInput
-                label="Доп. текст"
-                value={item.extra ?? fromPlain("")}
-                onChange={(extra) =>
+              {/* the site shows icon + title + text only (no picture / link), like a credit's «Почему удобно» */}
+              <BenefitIconSelect
+                value={item.icon}
+                onChange={(icon) =>
                   patchDetails({
                     benefits: details.benefits.map((b) =>
-                      b.id === item.id ? { ...b, extra } : b
-                    ),
-                  })
-                }
-              />
-              <div className="grid gap-2 sm:grid-cols-2">
-                <DynamicField label="Ссылка доп. текста">
-                  <input
-                    className="field text-sm"
-                    value={item.extraHref ?? ""}
-                    onChange={(e) =>
-                      patchDetails({
-                        benefits: details.benefits.map((b) =>
-                          b.id === item.id
-                            ? { ...b, extraHref: e.target.value }
-                            : b
-                        ),
-                      })
-                    }
-                  />
-                </DynamicField>
-              </div>
-              <SectionImage
-                className="h-28 w-40"
-                label="Изображение"
-                src={item.image}
-                onChange={(image) =>
-                  patchDetails({
-                    benefits: details.benefits.map((b) =>
-                      b.id === item.id ? { ...b, image } : b
+                      b.id === item.id ? { ...b, icon } : b
                     ),
                   })
                 }
@@ -364,6 +338,7 @@ export function DepositDetailSection({ productId }: Props) {
                       extra: fromPlain(""),
                       extraHref: "",
                       image: "",
+                      icon: "",
                     },
                   ].slice(0, 5),
                 })

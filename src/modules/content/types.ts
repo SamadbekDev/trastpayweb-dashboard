@@ -76,6 +76,8 @@ export const depositBenefitSchema = z.object({
   extra: localizedStringSchema.optional(),
   extraHref: z.string().optional().default(""),
   image: z.string().optional().default(""),
+  /** Icon on the site; empty = picked from the wording. */
+  icon: z.string().optional().default(""),
 });
 
 export const depositStepItemSchema = z.object({
@@ -156,6 +158,8 @@ export const depositDetailsSchema = z.object({
   heroImage: z.string().default(""),
   highlightsTitle: localizedStringSchema.optional(),
   highlights: z.array(depositHighlightSchema).default([]),
+  /** «Почему удобно» heading; empty → the site's default. */
+  benefitsTitle: localizedStringSchema.optional(),
   benefits: z.preprocess(
     (v) => (Array.isArray(v) ? v.slice(0, 5) : v),
     z.array(depositBenefitSchema).max(5).default([])
@@ -226,6 +230,8 @@ export const cardsSchema = z.object({
   title: localizedStringSchema,
   /** Shared detail-page texts of all cards. */
   detail: z.any().optional(),
+  /** «Виртуальная карта онлайн» block shown on every card page. */
+  virtualOnline: z.any().optional(),
   groups: z.array(cardGroupSchema).default([]),
   products: z.array(cardProductSchema).default([]),
 });
@@ -516,6 +522,16 @@ export interface CardDetails {
   steps: CardStep[];
   faqTitle: LocalizedString;
   faq: CardFaqItem[];
+}
+
+/** «Виртуальная карта онлайн» block of every card page (the picture is the site-images slot «cards.virtualOnline»). */
+export interface CardVirtualOnline {
+  title: LocalizedString;
+  subtitle: LocalizedString;
+  stepsTitle: LocalizedString;
+  steps: CardStep[];
+  ctaText: LocalizedString;
+  ctaHref: string;
 }
 
 export type ContentKind = "draft" | "published";
